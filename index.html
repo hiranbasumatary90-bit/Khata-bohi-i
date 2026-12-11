@@ -1,0 +1,3859 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KHATA BOHI PRO — Digital Ledger, Bank Balance, Scan &amp; Pay &amp; Rewards</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & BASE RESET (NAVY #102F5E, GOLD #D4AF37, WHITE #FFFFFF)
+       ========================================================================= */
+    :root {
+      --navy: #102F5E;
+      --navy-dark: #091B38;
+      --navy-soft: #E8EEF7;
+      --gold: #D4AF37;
+      --gold-light: #F7E7A6;
+      --gold-dark: #A68419;
+      --white: #FFFFFF;
+      --surface: #F6F7FB;
+      --surface-2: #EEF1F8;
+      --text: #0F172A;
+      --muted: #5A677E;
+      --border: #D9E1EE;
+      --green: #0E8A4B;
+      --green-soft: #E7F7EE;
+      --red: #C82333;
+      --red-soft: #FDECEC;
+      --blue: #1D4ED8;
+      --blue-soft: #DBEAFE;
+      --shadow-sm: 0 2px 8px rgba(16, 47, 94, 0.06);
+      --shadow-md: 0 8px 24px rgba(16, 47, 94, 0.12);
+      --shadow-lg: 0 16px 38px rgba(9, 27, 56, 0.24);
+      --radius: 16px;
+      --radius-sm: 12px;
+      --radius-pill: 999px;
+      --nav-height: 70px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================================
+       2. APP SHELL, TOP HEADER & 5-TAB BOTTOM NAVIGATION
+       ========================================================================= */
+    .app-shell {
+      min-height: 100dvh;
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-bottom: calc(var(--nav-height) + 96px);
+    }
+
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: var(--white);
+      padding: 12px 16px;
+      border-bottom: 2px solid var(--gold);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, var(--gold-light), var(--gold));
+      color: var(--navy-dark);
+      font-weight: 900;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title-wrap {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .brand-pro-pill {
+      background: var(--gold);
+      color: var(--navy-dark);
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.5px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--gold-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .hdr-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--white);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .hdr-btn:active {
+      transform: scale(0.96);
+    }
+
+    .hdr-btn.gold-fill {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: var(--navy-dark);
+      border-color: var(--gold);
+      font-weight: 800;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 14px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 920px;
+      height: var(--nav-height);
+      background: var(--white);
+      border-top: 2px solid var(--border);
+      box-shadow: 0 -6px 20px rgba(16, 47, 94, 0.1);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 40;
+      padding: 4px 6px;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 11px;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn .nav-ico {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      background: var(--blue);
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28);
+    }
+
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 24px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--gold-light);
+    }
+
+    /* =========================================================================
+       3. CARDS, TYPOGRAPHY & BUTTONS (INCLUDING 36px & 60px & 26px SPECS)
+       ========================================================================= */
+    .card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-navy {
+      background: linear-gradient(140deg, var(--navy-dark) 0%, var(--navy) 100%);
+      color: var(--white);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--navy);
+    }
+
+    .card-navy .section-title {
+      color: var(--white);
+    }
+
+    .sub-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .meta-text {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .split-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .split-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .split-2, .split-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn {
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    .btn-navy {
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      color: var(--white);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: var(--navy-dark);
+      border: 1px solid var(--gold-dark);
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #13A158 0%, var(--green) 100%);
+      color: var(--white);
+      box-shadow: 0 5px 14px rgba(14, 138, 75, 0.28);
+    }
+
+    .btn-red {
+      background: linear-gradient(180deg, #DC3545 0%, var(--red) 100%);
+      color: var(--white);
+      box-shadow: 0 5px 14px rgba(200, 35, 51, 0.25);
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--navy);
+      border: 1.5px solid var(--border);
+    }
+
+    /* 36px Bold Gave / Got & Entry Save Buttons */
+    .btn-36 {
+      font-size: 36px !important;
+      font-weight: 900 !important;
+      line-height: 1.15 !important;
+      padding: 14px 16px !important;
+      border-radius: 16px !important;
+      min-height: 68px;
+      width: 100%;
+    }
+
+    @media (max-width: 440px) {
+      .btn-36 {
+        font-size: 28px !important;
+        min-height: 60px;
+      }
+    }
+
+    /* 26px Bold WhatsApp Share Button */
+    .btn-wa-26 {
+      font-size: 26px !important;
+      font-weight: 900 !important;
+      line-height: 1.2 !important;
+      padding: 14px 18px !important;
+      border-radius: 16px !important;
+      min-height: 62px;
+      width: 100%;
+      background: linear-gradient(180deg, #16A34A 0%, #128C7E 100%) !important;
+      color: var(--white) !important;
+      box-shadow: 0 6px 18px rgba(18, 140, 126, 0.34) !important;
+    }
+
+    @media (max-width: 420px) {
+      .btn-wa-26 {
+        font-size: 21px !important;
+      }
+    }
+
+    /* 60px Floating Add Customer Button (Responsive on small screens) */
+    .fab-add-customer {
+      position: fixed;
+      right: 16px;
+      bottom: calc(var(--nav-height) + 14px);
+      z-index: 35;
+      background: linear-gradient(135deg, var(--gold-light) 0%, var(--gold) 55%, var(--gold-dark) 100%);
+      color: var(--navy-dark);
+      border: 3px solid var(--navy);
+      border-radius: var(--radius-pill);
+      padding: 12px 24px;
+      font-size: 60px;
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100vw - 24px);
+    }
+
+    .fab-add-customer.visible {
+      display: inline-flex;
+    }
+
+    @media (max-width: 720px) {
+      .fab-add-customer {
+        font-size: 30px;
+        padding: 10px 18px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .fab-add-customer {
+        font-size: 22px;
+        padding: 9px 14px;
+      }
+    }
+
+    /* =========================================================================
+       4. FORM INPUTS, CHIPS, TOGGLES & PROGRESS BARS
+       ========================================================================= */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .form-lbl {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .input, select.input, textarea.input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .input:focus, select.input:focus, textarea.input:focus {
+      outline: none;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(16, 47, 94, 0.12);
+    }
+
+    .form-err {
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 700;
+      min-height: 16px;
+      margin-bottom: 6px;
+    }
+
+    .chip-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-2);
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid var(--border);
+    }
+
+    .chip.active {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge-green {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .badge-red {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .badge-gold {
+      background: var(--gold-light);
+      color: var(--navy-dark);
+    }
+
+    .badge-blue {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .toggle-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .toggle-line input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--navy);
+      cursor: pointer;
+    }
+
+    .progress-track {
+      height: 9px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-2);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--navy), var(--gold));
+      transition: width 0.25s ease;
+    }
+
+    /* =========================================================================
+       5. PARTY LIST, PASSBOOK / LEDGER ROWS & BANK CARDS
+       ========================================================================= */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-box {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 11px;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 900;
+      margin-top: 2px;
+    }
+
+    .party-item {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .party-item:hover {
+      border-color: var(--navy);
+    }
+
+    .party-item:active {
+      transform: scale(0.99);
+    }
+
+    .avatar-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--navy-soft);
+      color: var(--navy);
+      border: 2px solid var(--gold);
+      font-weight: 900;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .tx-row {
+      border-bottom: 1px solid var(--border);
+      padding: 11px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .tx-row:last-child {
+      border-bottom: none;
+    }
+
+    .tx-row:hover {
+      background: var(--surface);
+    }
+
+    .bank-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-left: 5px solid var(--navy);
+      border-radius: 15px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bank-card.primary-bank {
+      border-left-color: var(--gold);
+      background: linear-gradient(180deg, #FFFDF5 0%, var(--white) 100%);
+    }
+
+    .bank-bal-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bank-grid-picker {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 440px) {
+      .bank-grid-picker {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .bank-pick-btn {
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bank-pick-btn.selected {
+      border-color: var(--navy);
+      background: var(--navy-soft);
+    }
+
+    /* =========================================================================
+       6. MODALS, PIN KEYPAD & TOAST
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 27, 56, 0.62);
+      z-index: 80;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--white);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .icon-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      color: var(--navy);
+      font-weight: 900;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 8px 0;
+    }
+
+    .pin-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--navy);
+      background: var(--white);
+    }
+
+    .pin-dot.filled {
+      background: var(--navy);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.35);
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .key-btn {
+      padding: 13px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--navy);
+    }
+
+    .key-btn:active {
+      background: var(--navy-soft);
+    }
+
+    .toast-banner {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 120;
+      background: var(--navy-dark);
+      color: var(--white);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius-pill);
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .qr-laser-box {
+      position: relative;
+      background: var(--navy-dark);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      overflow: hidden;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--white);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .qr-laser-box video {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .qr-frame-guide {
+      width: 150px;
+      height: 150px;
+      border: 3px solid var(--gold);
+      border-radius: 16px;
+      box-shadow: 0 0 0 999px rgba(9, 27, 56, 0.45);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-group">
+        <div class="brand-badge" id="brandMonogram">KB</div>
+        <div class="brand-title-wrap">
+          <div class="brand-title">
+            <span id="hdrShopName">KHATA BOHI PRO</span>
+            <span class="brand-pro-pill">FINTECH</span>
+          </div>
+          <div class="brand-sub" id="hdrOwnerSub">Bodo &amp; English • Wallet &amp; UPI Ledger</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="hdr-btn gold-fill" data-act="open-scan-pay">📷 Scan &amp; Pay</button>
+        <button type="button" class="hdr-btn" data-act="open-set-pin">🔑 PIN</button>
+        <button type="button" class="hdr-btn" data-act="toggle-voice" id="hdrVoiceBtn">🔊 Voice</button>
+      </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+    <!-- Main Tab Views -->
+    <main class="main-content">
+      <!-- ===================================================================
+           TAB 1: KHATA (CUSTOMERS / SUPPLIERS + PASSBOOK & LEDGER DETAIL)
+           =================================================================== -->
+      <section class="tab-pane active" id="pane-khata">
+        <!-- Customer Directory View -->
+        <div id="khataListView" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card-navy">
+            <div class="row-between" style="margin-bottom:10px;">
+              <div>
+                <div class="meta-text" style="color:var(--gold-light);">NET KHATA OVERVIEW</div>
+                <div class="section-title" id="khataNetSummary">All Clear / Balanced</div>
+              </div>
+              <button type="button" class="btn btn-gold btn-sm" data-act="open-add-party">+ Add Customer</button>
+            </div>
+            <div class="summary-grid">
+              <div class="stat-box" style="background:rgba(255,255,255,0.08);border-color:rgba(212,175,55,0.4);">
+                <div class="stat-lbl" style="color:#CBD5E1;">You Will Collect</div>
+                <div class="stat-val tabular-nums" id="khataCollectTotal" style="color:#4ADE80;">₹0.00</div>
+              </div>
+              <div class="stat-box" style="background:rgba(255,255,255,0.08);border-color:rgba(212,175,55,0.4);">
+                <div class="stat-lbl" style="color:#CBD5E1;">You Will Give</div>
+                <div class="stat-val tabular-nums" id="khataPayTotal" style="color:#FCA5A5;">₹0.00</div>
+              </div>
+              <div class="stat-box" style="background:rgba(255,255,255,0.08);border-color:rgba(212,175,55,0.4);">
+                <div class="stat-lbl" style="color:#CBD5E1;">Khata Wallet</div>
+                <div class="stat-val tabular-nums" id="khataWalletQuick" style="color:var(--gold-light);">₹0.00</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Search & Type Filter -->
+          <div class="card" style="padding:10px;display:flex;flex-direction:column;gap:8px;">
+            <input type="search" class="input" id="partySearchInput" placeholder="Search customer or supplier by name or phone..." />
+            <div class="row-between">
+              <div class="chip-row" id="partyFilterChips">
+                <button type="button" class="chip active" data-party-filter="all">All</button>
+                <button type="button" class="chip" data-party-filter="collect">To Collect</button>
+                <button type="button" class="chip" data-party-filter="pay">To Pay</button>
+                <button type="button" class="chip" data-party-filter="supplier">Suppliers</button>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" data-act="open-demo-customizer">🎛️ Demo</button>
+            </div>
+          </div>
+
+          <!-- Parties List -->
+          <div id="partyListContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <!-- Single Customer Passbook / Ledger Detail View -->
+        <div id="partyDetailView" style="display:none;flex-direction:column;gap:12px;">
+          <div class="card">
+            <div class="row-between" style="margin-bottom:10px;">
+              <button type="button" class="btn btn-outline btn-sm" data-act="back-to-khata">← Back</button>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-navy btn-sm" data-act="check-balance-hub">🔍 Check Balance</button>
+                <button type="button" class="btn btn-green btn-sm" data-act="share-got-party-wa">💬 WhatsApp Got</button>
+                <button type="button" class="btn btn-outline btn-sm" data-act="share-all-party-wa">💬 Share All</button>
+                <button type="button" class="btn btn-red btn-sm" data-act="delete-active-party">🗑️ Delete</button>
+              </div>
+            </div>
+
+            <div class="row-between">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="avatar-circle" id="detailAvatar">HB</div>
+                <div>
+                  <div class="section-title" id="detailPartyName">Customer Name</div>
+                  <div class="meta-text" id="detailPartyMeta">Phone • Customer</div>
+                </div>
+              </div>
+              <span class="badge badge-gold" id="detailTypeBadge">CUSTOMER</span>
+            </div>
+
+            <div style="margin-top:12px;padding:12px;border-radius:14px;background:var(--surface);border:1.5px solid var(--border);text-align:center;">
+              <div class="meta-text" id="detailBalStatusLabel">Net Balance</div>
+              <div class="tabular-nums" id="detailNetBalance" style="font-size:28px;font-weight:900;color:var(--navy);margin-top:2px;">₹0.00</div>
+            </div>
+          </div>
+
+          <!-- Passbook vs Ledger Toggle -->
+          <div class="card" style="padding:10px;">
+            <div class="row-between" style="margin-bottom:8px;">
+              <span class="meta-text" id="detailEntriesCount">0 entries • Tap any row to share</span>
+              <div class="chip-row">
+                <button type="button" class="chip active" id="viewModePassbookBtn" data-view-mode="passbook">Passbook</button>
+                <button type="button" class="chip" id="viewModeLedgerBtn" data-view-mode="ledger">Ledger</button>
+              </div>
+            </div>
+            <div id="detailEntriesList"></div>
+          </div>
+
+          <!-- 36px Bold Gave & Got Action Buttons -->
+          <div class="split-2">
+            <button type="button" class="btn btn-red btn-36" data-act="open-entry-gave">↑ Gave ₹</button>
+            <button type="button" class="btn btn-green btn-36" data-act="open-entry-got">↓ Got ₹</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           TAB 2: CASHBOOK (MONEY IN / MONEY OUT DAILY REGISTER)
+           =================================================================== -->
+      <section class="tab-pane" id="pane-cashbook">
+        <div class="card-navy">
+          <div class="row-between" style="margin-bottom:10px;">
+            <div>
+              <div class="meta-text" style="color:var(--gold-light);">DAILY CASH REGISTER</div>
+              <h2 class="section-title">Cashbook</h2>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;border-color:var(--gold);" data-act="share-cashbook-wa">💬 Share</button>
+          </div>
+          <div class="summary-grid">
+            <div class="stat-box" style="background:rgba(255,255,255,0.08);border-color:rgba(212,175,55,0.4);">
+              <div class="stat-lbl" style="color:#CBD5E1;">Money In</div>
+              <div class="stat-val tabular-nums" id="cbInTotal" style="color:#4ADE80;">₹0.00</div>
+            </div>
+            <div class="stat-box" style="background:rgba(255,255,255,0.08);border-color:rgba(212,175,55,0.4);">
+              <div class="stat-lbl" style="color:#CBD5E1;">Money Out</div>
+              <div class="stat-val tabular-nums" id="cbOutTotal" style="color:#FCA5A5;">₹0.00</div>
+            </div>
+            <div class="stat-box" style="background:rgba(255,255,255,0.08);border-color:rgba(212,175,55,0.4);">
+              <div class="stat-lbl" style="color:#CBD5E1;">Net Cashflow</div>
+              <div class="stat-val tabular-nums" id="cbNetTotal" style="color:var(--gold-light);">₹0.00</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-2">
+          <button type="button" class="btn btn-green" style="font-size:16px;padding:13px;" data-act="open-cb-in">+ Money In</button>
+          <button type="button" class="btn btn-red" style="font-size:16px;padding:13px;" data-act="open-cb-out">− Money Out</button>
+        </div>
+
+        <div class="card" style="padding:10px;">
+          <div class="row-between" style="margin-bottom:8px;">
+            <span class="sub-title">Cashbook Entries</span>
+            <div class="chip-row" id="cbFilterChips">
+              <button type="button" class="chip active" data-cb-filter="all">All</button>
+              <button type="button" class="chip" data-cb-filter="in">In</button>
+              <button type="button" class="chip" data-cb-filter="out">Out</button>
+            </div>
+          </div>
+          <div id="cbEntriesList"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           TAB 3: BALANCE & HISTORY (BANK ACCOUNTS, PIN, PAY, RECHARGE)
+           =================================================================== -->
+      <section class="tab-pane" id="pane-balance">
+        <!-- Balance & History Top Action Hub -->
+        <div class="card-navy">
+          <div class="row-between" style="margin-bottom:10px;flex-wrap:wrap;">
+            <div>
+              <div class="meta-text" style="color:var(--gold-light);">BALANCE &amp; HISTORY</div>
+              <div class="tabular-nums" id="totalCombinedBalance" style="font-size:28px;font-weight:900;color:var(--white);">₹0.00</div>
+              <div class="meta-text" style="color:#E2E8F0;" id="walletVsBanksSub">Wallet: ₹0.00 • Linked Banks: 0</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-gold btn-sm" data-act="check-balance-hub">🔍 Check Balance</button>
+              <button type="button" class="btn btn-gold btn-sm" data-act="open-set-pin">🔑 Set PIN</button>
+              <button type="button" class="btn btn-red btn-sm" data-act="open-remove-menu">🗑️ Remove / Reset</button>
+            </div>
+          </div>
+
+          <div class="split-3" style="margin-top:8px;">
+            <button type="button" class="btn btn-blue btn-sm" data-act="open-pay-person">💸 Pay Any Person</button>
+            <button type="button" class="btn btn-gold btn-sm" data-act="open-add-wallet">💰 Add Money</button>
+            <button type="button" class="btn btn-outline btn-sm" data-act="open-add-bank">+ Link Account</button>
+          </div>
+        </div>
+
+        <!-- Linked Bank Accounts Section -->
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="row-between" style="flex-wrap:wrap;">
+            <div>
+              <h2 class="section-title">Linked Bank Accounts</h2>
+              <p class="meta-text">Tap Check Balance &amp; enter your 4-digit PIN (default: 1234)</p>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm" data-act="load-sample-banks">+ Sample SBI/AGVB</button>
+              <button type="button" class="btn btn-navy btn-sm" data-act="open-add-bank">+ Link Bank</button>
+            </div>
+          </div>
+          <div id="linkedBanksList" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <!-- 100% Real Instant Cashback Recharge & Bill Payments -->
+        <div class="card" style="border:2px solid var(--gold);display:flex;flex-direction:column;gap:10px;">
+          <div class="row-between">
+            <div>
+              <h2 class="section-title">⚡ Recharge &amp; Bill Payment</h2>
+              <p class="meta-text">Instant cashback adds straight to Khata Wallet for next recharge!</p>
+            </div>
+            <span class="badge badge-green">INSTANT WALLET CB</span>
+          </div>
+
+          <div class="chip-row" id="rcQuickPlans">
+            <button type="button" class="chip" data-rc-plan="199">₹199 Plan</button>
+            <button type="button" class="chip active" data-rc-plan="299">₹299 Plan</button>
+            <button type="button" class="chip" data-rc-plan="499">₹499 Plan</button>
+            <button type="button" class="chip" data-rc-plan="799">₹799 Plan</button>
+          </div>
+
+          <form id="rechargeForm" novalidate>
+            <div class="split-2">
+              <div class="form-group">
+                <label class="form-lbl" for="rcServiceType">Service</label>
+                <select class="input" id="rcServiceType">
+                  <option value="Mobile Prepaid" data-cb="5">Mobile Prepaid (5% Cashback)</option>
+                  <option value="DTH Recharge" data-cb="5">DTH Recharge (5% Cashback)</option>
+                  <option value="Broadband" data-cb="5">Broadband (5% Cashback)</option>
+                  <option value="Electricity" data-cb="3">Electricity Bill (3% Cashback)</option>
+                  <option value="FASTag" data-cb="2">FASTag (2% Cashback)</option>
+                  <option value="LPG Gas" data-cb="3">LPG Gas (3% Cashback)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-lbl" for="rcOperator">Operator / Biller</label>
+                <select class="input" id="rcOperator">
+                  <option value="Jio Prepaid">Jio Prepaid</option>
+                  <option value="Airtel">Airtel</option>
+                  <option value="Vi (Vodafone Idea)">Vi (Vodafone Idea)</option>
+                  <option value="BSNL">BSNL</option>
+                  <option value="Tata Play DTH">Tata Play DTH</option>
+                  <option value="APDCL Power">APDCL Power</option>
+                  <option value="Indane / HP Gas">Indane / HP Gas</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="split-2">
+              <div class="form-group">
+                <label class="form-lbl" for="rcNumber">Mobile / Consumer No.</label>
+                <input type="text" class="input" id="rcNumber" placeholder="e.g. 9401868500" />
+              </div>
+              <div class="form-group">
+                <label class="form-lbl" for="rcAmount">Amount (₹)</label>
+                <input type="number" step="1" min="1" class="input" id="rcAmount" value="299" />
+              </div>
+            </div>
+
+            <div style="background:#FFFBEB;border:1.5px solid var(--gold);border-radius:12px;padding:10px;margin-bottom:10px;">
+              <div class="row-between">
+                <span class="sub-title">Instant Cashback to Wallet:</span>
+                <span class="tabular-nums" id="rcCashbackPreview" style="font-size:16px;font-weight:900;color:var(--green);">+₹14.95</span>
+              </div>
+
+              <div class="toggle-line" style="margin-top:8px;background:var(--white);">
+                <div>
+                  <div class="sub-title" style="font-size:13px;">Use Wallet Balance (Cashback + Referral ₹)</div>
+                  <div class="meta-text" id="rcWalletAvailText">Wallet Balance: ₹0.00</div>
+                </div>
+                <input type="checkbox" id="rcUseWalletChk" checked />
+              </div>
+
+              <div class="row-between" style="margin-top:8px;font-size:13px;font-weight:800;color:var(--navy);">
+                <span>Net Payable After Wallet:</span>
+                <span class="tabular-nums" id="rcNetPayableText">₹299.00</span>
+              </div>
+
+              <div class="row-between" style="margin-top:8px;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-gold btn-sm" data-act="open-add-wallet">💰 Add Money</button>
+                <label class="meta-text" style="display:flex;align-items:center;gap:5px;font-weight:700;color:var(--navy);cursor:pointer;">
+                  <input type="checkbox" id="rcAutoTopupChk" checked /> Auto-cover if wallet low
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-lbl" for="rcPaySource">Payment Source</label>
+              <select class="input" id="rcPaySource"></select>
+            </div>
+
+            <div class="form-err" id="rcFormErr"></div>
+            <button type="submit" class="btn btn-green" style="width:100%;font-size:16px;padding:13px;">
+              ✓ Complete Recharge &amp; Credit Cashback
+            </button>
+          </form>
+
+          <div id="rcSuccessBox" style="display:none;background:var(--green-soft);border:1.5px solid #6EE7B7;border-radius:12px;padding:10px;">
+            <div class="row-between" style="flex-wrap:wrap;gap:8px;">
+              <span class="sub-title" style="color:var(--green);" id="rcSuccessText">✓ Recharge Successful</span>
+              <button type="button" class="btn btn-green btn-sm" data-act="share-last-recharge-wa">💬 Share 26px Receipt</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment History / Mini Statement -->
+        <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="row-between">
+            <h3 class="section-title">Payment &amp; Balance History</h3>
+            <span class="badge badge-blue" id="bankTxCountBadge">0 items</span>
+          </div>
+          <div id="bankTxList"></div>
+        </div>
+
+        <!-- Important Note on SBI / Bank APIs vs Browser App -->
+        <div class="card" style="background:#F8FAFC;border-style:dashed;">
+          <div class="sub-title" style="margin-bottom:4px;">ℹ️ Bank Balance &amp; Removal Note</div>
+          <p class="meta-text" style="color:var(--text);">
+            • <strong>SBI / Bank Balances in Browser/WebView:</strong> A standalone HTML file cannot directly read real confidential SBI/NPCI bank balances without an authorized banking API. Balances displayed here are <strong>app-managed / customizable balances</strong> that update on your transfers, recharges, and wallet top-ups.<br/>
+            • <strong>How to Remove Accounts or App Data:</strong> Tap <strong>🗑️ Remove Bank</strong> on any card or <strong>🗑️ Remove / Reset</strong> above to unlink bank accounts or reset stored data.
+          </p>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           TAB 4: REWARD (INSTANT CASHBACK & REFERRAL RUPEES ANALYTICS)
+           =================================================================== -->
+      <section class="tab-pane" id="pane-reward">
+        <div class="card-navy">
+          <div class="row-between" style="margin-bottom:10px;">
+            <div>
+              <div class="meta-text" style="color:var(--gold-light);">CASHBACK &amp; REFERRAL ANALYTICS</div>
+              <h2 class="section-title">Rewards &amp; Wallet Credits</h2>
+            </div>
+            <button type="button" class="btn btn-gold btn-sm" data-act="open-add-wallet">💰 Add Money</button>
+          </div>
+
+          <div class="summary-grid">
+            <div class="stat-box" style="background:rgba(255,255,255,0.08);border-color:rgba(212,175,55,0.4);">
+              <div class="stat-lbl" style="color:#CBD5E1;">Usable Wallet ₹</div>
+              <div class="stat-val tabular-nums" id="rewWalletBal" style="color:var(--gold-light);">₹0.00</div>
+            </div>
+            <div class="stat-box" style="background:rgba(255,255,255,0.08);border-color:rgba(212,175,55,0.4);">
+              <div class="stat-lbl" style="color:#CBD5E1;">Cashback Earned</div>
+              <div class="stat-val tabular-nums" id="rewCashbackTotal" style="color:#4ADE80;">₹0.00</div>
+            </div>
+            <div class="stat-box" style="background:rgba(255,255,255,0.08);border-color:rgba(212,175,55,0.4);">
+              <div class="stat-lbl" style="color:#CBD5E1;">Referral Earned</div>
+              <div class="stat-val tabular-nums" id="rewReferralTotal" style="color:#93C5FD;">₹0.00</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <div class="row-between" style="font-size:12px;">
+              <span style="color:#E2E8F0;">Wallet Redeemed on Recharges: <strong class="tabular-nums" id="rewRedeemedTotal">₹0.00</strong></span>
+              <span class="tabular-nums" style="color:var(--gold-light);font-weight:800;" id="rewSharePct">0% used</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="rewProgressBar" style="width:0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Instant Referral Rupee Credits -->
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="row-between">
+            <div>
+              <h3 class="section-title">🎁 Referral Rupees → Wallet</h3>
+              <p class="meta-text">Credit referral rewards straight to Wallet &amp; use on next recharge</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" data-act="share-referral-wa">💬 Invite</button>
+          </div>
+          <div class="split-2">
+            <button type="button" class="btn btn-gold" data-act="claim-ref-100">+ Claim ₹100 Referral</button>
+            <button type="button" class="btn btn-navy" data-act="claim-ref-250">+ Claim ₹250 Pro Referral</button>
+          </div>
+        </div>
+
+        <!-- Reward & Cashback Activity Log -->
+        <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+          <h3 class="section-title">Cashback &amp; Referral History</h3>
+          <div id="rewardHistoryList"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           TAB 5: SETTINGS (PROFILE, ANY 4-DIGIT PIN, VOICE & DEMO DATA)
+           =================================================================== -->
+      <section class="tab-pane" id="pane-settings">
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="row-between">
+            <h2 class="section-title">Business Profile &amp; Security</h2>
+            <button type="button" class="btn btn-gold btn-sm" data-act="open-set-pin">🔑 Set Any 4-Digit PIN</button>
+          </div>
+
+          <form id="settingsForm" novalidate>
+            <div class="split-2">
+              <div class="form-group">
+                <label class="form-lbl" for="cfgShopName">Shop / Business Name</label>
+                <input type="text" class="input" id="cfgShopName" />
+              </div>
+              <div class="form-group">
+                <label class="form-lbl" for="cfgOwnerName">Owner Name</label>
+                <input type="text" class="input" id="cfgOwnerName" />
+              </div>
+            </div>
+
+            <div class="split-2">
+              <div class="form-group">
+                <label class="form-lbl" for="cfgPhone">Business Mobile</label>
+                <input type="tel" class="input" id="cfgPhone" />
+              </div>
+              <div class="form-group">
+                <label class="form-lbl" for="cfgMpin">Active 4-Digit PIN (Any 4 Digits)</label>
+                <input type="text" inputmode="numeric" maxlength="4" class="input" id="cfgMpin" placeholder="e.g. 1234, 0000, 7788" />
+              </div>
+            </div>
+
+            <div class="toggle-line" style="margin-bottom:8px;">
+              <div>
+                <div class="sub-title" style="font-size:13px;">Require 4-Digit PIN for Balance Check &amp; Pay</div>
+                <div class="meta-text">Set any 4 digits you like (0000–9999)</div>
+              </div>
+              <input type="checkbox" id="cfgPinRequired" checked />
+            </div>
+
+            <div class="toggle-line" style="margin-bottom:10px;">
+              <div>
+                <div class="sub-title" style="font-size:13px;">Bodo + English Voice Announcements</div>
+                <div class="meta-text">Speaks totals, recharges, and receipts</div>
+              </div>
+              <input type="checkbox" id="cfgVoiceEnabled" checked />
+            </div>
+
+            <div class="form-err" id="cfgFormErr"></div>
+            <button type="submit" class="btn btn-navy" style="width:100%;">✓ Save Settings</button>
+          </form>
+        </div>
+
+        <!-- Demo Data & Backup Controls -->
+        <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+          <h3 class="section-title">Demo Data &amp; Storage Controls</h3>
+          <div class="split-3">
+            <button type="button" class="btn btn-gold btn-sm" data-act="load-demo-data">✨ Load Demo</button>
+            <button type="button" class="btn btn-outline btn-sm" data-act="open-demo-customizer">🎛️ Custom Demo</button>
+            <button type="button" class="btn btn-red btn-sm" data-act="clear-demo-data">🧹 Clear Data</button>
+          </div>
+          <div class="split-2" style="margin-top:4px;">
+            <button type="button" class="btn btn-outline btn-sm" data-act="export-json">⬇️ Export Backup JSON</button>
+            <button type="button" class="btn btn-red btn-sm" data-act="factory-reset">⚠️ Reset All Storage</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating 60px Add Customer Button (Shown on Khata Directory) -->
+    <button type="button" class="fab-add-customer visible" id="fabAddCustomer" data-act="open-add-party">
+      <span>+</span>
+      <span>Add Customer</span>
+    </button>
+
+    <!-- 5-Tab Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Primary Navigation">
+      <button type="button" class="nav-btn active" data-tab="khata">
+        <span class="nav-ico">📒</span>
+        <span>Khata</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="cashbook">
+        <span class="nav-ico">💼</span>
+        <span>Cashbook</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="balance">
+        <span class="nav-ico">🏦</span>
+        <span>Balance</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="reward">
+        <span class="nav-ico">🎁</span>
+        <span>Reward</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="settings">
+        <span class="nav-ico">⚙️</span>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- =======================================================================
+       MODALS
+       ======================================================================= -->
+
+  <!-- 1. Add Customer / Supplier Modal -->
+  <div class="modal-backdrop" id="partyModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="row-between">
+        <h3 class="section-title">+ Add Customer / Supplier</h3>
+        <button type="button" class="icon-close" data-close="partyModal">✕</button>
+      </div>
+      <form id="partyForm" novalidate>
+        <div class="form-group">
+          <label class="form-lbl" for="partyNameInput">Full Name *</label>
+          <input type="text" class="input" id="partyNameInput" placeholder="e.g. Hiran Basumatary" />
+        </div>
+        <div class="split-2">
+          <div class="form-group">
+            <label class="form-lbl" for="partyPhoneInput">Mobile Number (10 digits)</label>
+            <input type="tel" class="input" id="partyPhoneInput" placeholder="e.g. 9401868500" />
+          </div>
+          <div class="form-group">
+            <label class="form-lbl" for="partyRoleInput">Account Type</label>
+            <select class="input" id="partyRoleInput">
+              <option value="customer">Customer</option>
+              <option value="supplier">Supplier</option>
+            </select>
+          </div>
+        </div>
+        <div class="split-2">
+          <div class="form-group">
+            <label class="form-lbl" for="partyOpeningBalInput">Opening Balance (₹)</label>
+            <input type="number" step="0.01" min="0" class="input" id="partyOpeningBalInput" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-lbl" for="partyOpeningDirInput">Opening Side</label>
+            <select class="input" id="partyOpeningDirInput">
+              <option value="gave">You Gave (To Collect)</option>
+              <option value="got">You Got (To Pay)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-err" id="partyFormErr"></div>
+        <button type="submit" class="btn btn-navy" style="width:100%;font-size:16px;padding:13px;">✓ Save Customer</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Gave / Got / Cashbook Entry Modal (36px Bold Save Button) -->
+  <div class="modal-backdrop" id="entryModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="row-between">
+        <h3 class="section-title" id="entryModalTitle">Record Entry</h3>
+        <button type="button" class="icon-close" data-close="entryModal">✕</button>
+      </div>
+      <form id="entryForm" novalidate>
+        <div class="form-group">
+          <label class="form-lbl" for="entryAmountInput">Amount (₹) *</label>
+          <input type="number" step="0.01" min="0.01" class="input" id="entryAmountInput" placeholder="0.00" style="font-size:24px;font-weight:900;" />
+        </div>
+        <div class="split-2">
+          <div class="form-group">
+            <label class="form-lbl" for="entryModeInput">Payment Mode</label>
+            <select class="input" id="entryModeInput">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-lbl" for="entryDateInput">Date</label>
+            <input type="date" class="input" id="entryDateInput" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-lbl" for="entryNoteInput">Note / Description</label>
+          <input type="text" class="input" id="entryNoteInput" placeholder="e.g. Money received, Grocery bill..." />
+        </div>
+        <div class="form-err" id="entryFormErr"></div>
+        <button type="submit" class="btn btn-green btn-36" id="entrySubmitBtn">✓ Save Entry</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Receipt & Sharing Modal (26px Bold WhatsApp Button) -->
+  <div class="modal-backdrop" id="receiptModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="row-between">
+        <h3 class="section-title" id="receiptModalTitle">Entry Receipt</h3>
+        <button type="button" class="icon-close" data-close="receiptModal">✕</button>
+      </div>
+
+      <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;">
+        <div class="row-between">
+          <span class="meta-text" id="rcptPartyLbl">Party</span>
+          <strong class="sub-title" id="rcptPartyName">-</strong>
+        </div>
+        <div class="row-between">
+          <span class="meta-text" id="rcptEntryLabel">Entry</span>
+          <strong class="tabular-nums" id="rcptEntryAmt" style="font-size:18px;font-weight:900;">₹0.00</strong>
+        </div>
+        <div class="row-between">
+          <span class="meta-text" id="rcptDateMode">-</span>
+          <strong class="tabular-nums" id="rcptNetBal">₹0.00</strong>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:4px;">
+        <label class="form-lbl" for="rcptPhoneEdit">WhatsApp / SMS Number (10 digits)</label>
+        <input type="tel" class="input" id="rcptPhoneEdit" placeholder="e.g. 9401868500" />
+      </div>
+
+      <div class="form-group" style="margin-bottom:4px;">
+        <label class="form-lbl" for="rcptMsgBox">Receipt Message</label>
+        <textarea class="input" id="rcptMsgBox" rows="5" style="font-size:12px;"></textarea>
+      </div>
+
+      <button type="button" class="btn btn-wa-26" id="rcptWaBtn">💬 WhatsApp</button>
+
+      <div class="split-2">
+        <a class="btn btn-blue" id="rcptSmsLink" href="sms:" style="text-decoration:none;">📩 Send SMS</a>
+        <button type="button" class="btn btn-outline" id="rcptCopyBtn">📋 Copy Summary</button>
+      </div>
+
+      <button type="button" class="btn btn-red btn-sm" id="rcptDeleteEntryBtn" style="display:none;">🗑️ Delete This Entry</button>
+    </div>
+  </div>
+
+  <!-- 4. Set Any 4-Digit PIN Modal -->
+  <div class="modal-backdrop" id="setPinModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="row-between">
+        <h3 class="section-title">🔑 Set Any 4-Digit PIN</h3>
+        <button type="button" class="icon-close" data-close="setPinModal">✕</button>
+      </div>
+      <p class="meta-text">Enter any 4 digits you like (for example: 0000, 1234, 2468, 9999) and confirm.</p>
+      <form id="setPinForm" novalidate>
+        <div class="split-2">
+          <div class="form-group">
+            <label class="form-lbl" for="anyPinInput">New 4-Digit PIN *</label>
+            <input type="text" inputmode="numeric" maxlength="4" class="input" id="anyPinInput" placeholder="Any 4 digits" style="font-size:22px;font-weight:900;letter-spacing:5px;text-align:center;" />
+          </div>
+          <div class="form-group">
+            <label class="form-lbl" for="anyPinConfirmInput">Confirm PIN *</label>
+            <input type="text" inputmode="numeric" maxlength="4" class="input" id="anyPinConfirmInput" placeholder="Re-enter" style="font-size:22px;font-weight:900;letter-spacing:5px;text-align:center;" />
+          </div>
+        </div>
+        <div class="form-err" id="setPinErr"></div>
+        <button type="submit" class="btn btn-navy" style="width:100%;font-size:16px;padding:13px;">✓ Save 4-Digit PIN</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. 4-Digit PIN Keypad Modal -->
+  <div class="modal-backdrop" id="pinPadModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="row-between">
+        <h3 class="section-title" id="pinPadTitle">Enter 4-Digit PIN</h3>
+        <button type="button" class="icon-close" data-close="pinPadModal">✕</button>
+      </div>
+      <p class="meta-text" id="pinPadSubtitle" style="text-align:center;">Verify PIN to continue</p>
+      <div class="pin-dots" id="pinDots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <div class="form-err" id="pinPadErr" style="text-align:center;"></div>
+      <div class="keypad-grid" id="pinKeypad">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn" data-key="clear" style="font-size:13px;">Clear</button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn" data-key="del" style="font-size:15px;">⌫</button>
+      </div>
+      <div class="row-between" style="margin-top:6px;">
+        <span class="meta-text">Active PIN: <strong id="pinHintCode">1234</strong></span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="chip active" id="pinAutoFillBtn">⚡ Auto-Fill</button>
+          <button type="button" class="chip" data-act="open-set-pin">🔑 Change PIN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Link Bank Account Modal (14 Indian Banks + Mobile Discovery) -->
+  <div class="modal-backdrop" id="addBankModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="row-between">
+        <h3 class="section-title">+ Link Bank Account</h3>
+        <button type="button" class="icon-close" data-close="addBankModal">✕</button>
+      </div>
+      <input type="search" class="input" id="bankSearchInput" placeholder="Search bank (e.g. SBI, AGVB, HDFC, ICICI, PNB)..." />
+      <div class="bank-grid-picker" id="bankPickerGrid"></div>
+
+      <form id="addBankForm" novalidate>
+        <div class="split-2">
+          <div class="form-group">
+            <label class="form-lbl" for="bankRegPhone">Registered Mobile (10 digits) *</label>
+            <input type="tel" class="input" id="bankRegPhone" placeholder="9401868500" />
+          </div>
+          <div class="form-group">
+            <label class="form-lbl" for="bankAccLast4">Account Last 4 Digits *</label>
+            <input type="text" inputmode="numeric" maxlength="4" class="input" id="bankAccLast4" placeholder="9837" />
+          </div>
+        </div>
+        <div class="split-2">
+          <div class="form-group">
+            <label class="form-lbl" for="bankAccType">Account Type</label>
+            <select class="input" id="bankAccType">
+              <option value="Savings">Savings Account</option>
+              <option value="Current">Current Account</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-lbl" for="bankInitBal">App Balance (₹)</label>
+            <input type="number" step="0.01" min="0" class="input" id="bankInitBal" placeholder="15000" />
+          </div>
+        </div>
+        <div class="form-err" id="addBankErr"></div>
+        <button type="submit" class="btn btn-navy" style="width:100%;font-size:15px;padding:12px;">✓ Fetch &amp; Link Bank Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 7. Pay Any Person Modal -->
+  <div class="modal-backdrop" id="payPersonModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="row-between">
+        <h3 class="section-title">💸 Pay Any Person</h3>
+        <button type="button" class="icon-close" data-close="payPersonModal">✕</button>
+      </div>
+      <form id="payPersonForm" novalidate>
+        <div class="form-group">
+          <label class="form-lbl" for="payToName">Recipient Name *</label>
+          <input type="text" class="input" id="payToName" placeholder="e.g. Ranjan Brahma" />
+        </div>
+        <div class="split-2">
+          <div class="form-group">
+            <label class="form-lbl" for="payToUpiOrPhone">UPI ID or Mobile</label>
+            <input type="text" class="input" id="payToUpiOrPhone" placeholder="name@upi or 9864001122" />
+          </div>
+          <div class="form-group">
+            <label class="form-lbl" for="payToAmt">Amount (₹) *</label>
+            <input type="number" step="0.01" min="0.01" class="input" id="payToAmt" placeholder="500" />
+          </div>
+        </div>
+        <div class="split-2">
+          <div class="form-group">
+            <label class="form-lbl" for="payFromSource">Pay From</label>
+            <select class="input" id="payFromSource"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-lbl" for="payToNote">Note</label>
+            <input type="text" class="input" id="payToNote" placeholder="e.g. Payment" />
+          </div>
+        </div>
+        <div class="form-err" id="payPersonErr"></div>
+        <button type="submit" class="btn btn-blue" style="width:100%;font-size:16px;padding:13px;">✓ Send Payment Now</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 8. Add Money to Wallet Modal -->
+  <div class="modal-backdrop" id="walletModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="row-between">
+        <h3 class="section-title">💰 Add Money to Khata Wallet</h3>
+        <button type="button" class="icon-close" data-close="walletModal">✕</button>
+      </div>
+      <form id="walletAddForm" novalidate>
+        <div class="form-group">
+          <label class="form-lbl" for="walletAddAmt">Amount (₹) *</label>
+          <input type="number" step="1" min="1" class="input" id="walletAddAmt" value="1000" style="font-size:22px;font-weight:900;" />
+        </div>
+        <div class="chip-row" style="margin-bottom:10px;">
+          <button type="button" class="chip" data-quick-wallet="200">+₹200</button>
+          <button type="button" class="chip active" data-quick-wallet="500">+₹500</button>
+          <button type="button" class="chip" data-quick-wallet="1000">+₹1,000</button>
+          <button type="button" class="chip" data-quick-wallet="2500">+₹2,500</button>
+        </div>
+        <div class="form-group">
+          <label class="form-lbl" for="walletAddNote">Note (Optional)</label>
+          <input type="text" class="input" id="walletAddNote" placeholder="e.g. For mobile & DTH recharge" />
+        </div>
+        <div class="form-err" id="walletAddErr"></div>
+        <button type="submit" class="btn btn-gold" style="width:100%;font-size:16px;padding:13px;">✓ Add to Wallet Now</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 9. Scan & Pay to Shop Owner Modal -->
+  <div class="modal-backdrop" id="scanPayModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="row-between">
+        <h3 class="section-title">📷 Scan &amp; Pay to Shop Owner</h3>
+        <button type="button" class="icon-close" data-close="scanPayModal">✕</button>
+      </div>
+
+      <div class="qr-laser-box">
+        <video id="qrVideoEl" playsinline muted></video>
+        <div class="qr-frame-guide" id="qrGuideOverlay"></div>
+        <div class="meta-text" id="qrStatusCaption" style="color:var(--gold-light);margin-top:8px;">
+          Pick a sample shop QR below, upload a QR image, or start camera
+        </div>
+      </div>
+
+      <div class="split-2">
+        <button type="button" class="btn btn-navy btn-sm" id="startCamScanBtn">🎥 Start Camera</button>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+          🖼️ Upload QR
+          <input type="file" accept="image/*" id="qrFileInput" style="display:none;" />
+        </label>
+      </div>
+
+      <div class="chip-row">
+        <button type="button" class="chip active" data-sample-shop="Basumatary General Store|basumatary.shop@upi|150">Basumatary Store (₹150)</button>
+        <button type="button" class="chip" data-sample-shop="Gossaigaon Wholesale Mart|gossaigaon.mart@upi|420">Wholesale Mart (₹420)</button>
+        <button type="button" class="chip" data-sample-shop="Bodo Handloom & Craft|bodo.craft@upi|280">Handloom Shop (₹280)</button>
+      </div>
+
+      <form id="scanPayForm" novalidate>
+        <div class="split-2">
+          <div class="form-group">
+            <label class="form-lbl" for="shopOwnerName">Shop Owner Name *</label>
+            <input type="text" class="input" id="shopOwnerName" value="Basumatary General Store" />
+          </div>
+          <div class="form-group">
+            <label class="form-lbl" for="shopUpiId">Shop UPI ID / QR *</label>
+            <input type="text" class="input" id="shopUpiId" value="basumatary.shop@upi" />
+          </div>
+        </div>
+        <div class="split-2">
+          <div class="form-group">
+            <label class="form-lbl" for="scanPayAmt">Pay Amount (₹) *</label>
+            <input type="number" step="0.01" min="0.01" class="input" id="scanPayAmt" value="150" />
+          </div>
+          <div class="form-group">
+            <label class="form-lbl" for="scanPaySource">Pay From</label>
+            <select class="input" id="scanPaySource"></select>
+          </div>
+        </div>
+        <div class="form-err" id="scanPayErr"></div>
+        <button type="submit" class="btn btn-green" style="width:100%;font-size:16px;padding:13px;">✓ Pay Shop Owner Now</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 10. Remove / Reset Menu Modal -->
+  <div class="modal-backdrop" id="removeMenuModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="row-between">
+        <h3 class="section-title">🗑️ Remove Accounts &amp; App Data</h3>
+        <button type="button" class="icon-close" data-close="removeMenuModal">✕</button>
+      </div>
+      <p class="meta-text">Choose what you want to remove or clear:</p>
+      <button type="button" class="btn btn-red" data-act="remove-all-banks">🗑️ Remove All Linked Bank Accounts</button>
+      <button type="button" class="btn btn-outline" data-act="clear-demo-data">🧹 Clear Demo / Sample Data</button>
+      <button type="button" class="btn btn-navy" data-act="factory-reset">⚠️ Reset Entire App Storage to ₹0</button>
+    </div>
+  </div>
+
+  <!-- 11. Customize Demo Modal -->
+  <div class="modal-backdrop" id="demoCustomModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="row-between">
+        <h3 class="section-title">🎛️ Customize Demo Data</h3>
+        <button type="button" class="icon-close" data-close="demoCustomModal">✕</button>
+      </div>
+      <form id="demoCustomForm" novalidate>
+        <div class="split-2">
+          <div class="form-group">
+            <label class="form-lbl" for="demoCustomerName">Sample Customer Name</label>
+            <input type="text" class="input" id="demoCustomerName" value="Hiran Basumatary" />
+          </div>
+          <div class="form-group">
+            <label class="form-lbl" for="demoCustomerPhone">Customer Phone</label>
+            <input type="tel" class="input" id="demoCustomerPhone" value="9401868500" />
+          </div>
+        </div>
+        <div class="split-2">
+          <div class="form-group">
+            <label class="form-lbl" for="demoWalletAmt">Starting Wallet (₹)</label>
+            <input type="number" step="1" min="0" class="input" id="demoWalletAmt" value="500" />
+          </div>
+          <div class="form-group">
+            <label class="form-lbl" for="demoSbiBal">SBI Demo Balance (₹)</label>
+            <input type="number" step="1" min="0" class="input" id="demoSbiBal" value="18500" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-gold" style="width:100%;font-size:15px;padding:12px;">✓ Apply Custom Demo</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. SANDBOX-SAFE STORAGE & STATE ARCHITECTURE
+         ===================================================================== */
+      var STORAGE_KEY = "KHATA_BOHI_PRO_CLEAN_V1";
+      var memoryFallback = {};
+
+      var safeStore = {
+        get: function (key) {
+          try {
+            if (window.localStorage) {
+              return window.localStorage.getItem(key);
+            }
+          } catch (e) {}
+          return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : null;
+        },
+        set: function (key, val) {
+          try {
+            if (window.localStorage) {
+              window.localStorage.setItem(key, val);
+              return;
+            }
+          } catch (e) {}
+          memoryFallback[key] = val;
+        },
+        remove: function (key) {
+          try {
+            if (window.localStorage) {
+              window.localStorage.removeItem(key);
+            }
+          } catch (e) {}
+          delete memoryFallback[key];
+        }
+      };
+
+      var INDIAN_BANKS = [
+        { code: "SBI", name: "State Bank of India", short: "SBI Bank", ifsc: "SBIN0004128", suffix: "@sbi" },
+        { code: "AGVB", name: "Assam Gramin Vikash Bank", short: "AGVB", ifsc: "UTBI0AGVBXX", suffix: "@agvb" },
+        { code: "HDFC", name: "HDFC Bank", short: "HDFC Bank", ifsc: "HDFC0001204", suffix: "@hdfcbank" },
+        { code: "ICICI", name: "ICICI Bank", short: "ICICI Bank", ifsc: "ICIC0000342", suffix: "@icici" },
+        { code: "PNB", name: "Punjab National Bank", short: "PNB", ifsc: "PUNB0018900", suffix: "@pnb" },
+        { code: "AXIS", name: "Axis Bank", short: "Axis Bank", ifsc: "UTIB0000412", suffix: "@axisbank" },
+        { code: "BOB", name: "Bank of Baroda", short: "Bank of Baroda", ifsc: "BARB0GOSSAI", suffix: "@barodampay" },
+        { code: "CANARA", name: "Canara Bank", short: "Canara Bank", ifsc: "CNRB0002190", suffix: "@cnrb" },
+        { code: "UNION", name: "Union Bank of India", short: "Union Bank", ifsc: "UBIN0539812", suffix: "@unionbank" },
+        { code: "UCO", name: "UCO Bank", short: "UCO Bank", ifsc: "UCBA0001456", suffix: "@ucobank" },
+        { code: "CBI", name: "Central Bank of India", short: "Central Bank", ifsc: "CBIN0281904", suffix: "@cbi" },
+        { code: "KOTAK", name: "Kotak Mahindra Bank", short: "Kotak Bank", ifsc: "KKBK0000958", suffix: "@kotak" },
+        { code: "INDUS", name: "IndusInd Bank", short: "IndusInd", ifsc: "INDB0000018", suffix: "@indus" },
+        { code: "IPPB", name: "India Post Payments Bank", short: "IPPB", ifsc: "IPOS0000001", suffix: "@ippb" }
+      ];
+
+      function createFreshState() {
+        return {
+          profile: {
+            shopName: "KHATA BOHI PRO",
+            ownerName: "Bodo Merchant",
+            phone: "9401868500",
+            mpin: "1234",
+            pinRequired: true,
+            voiceEnabled: true
+          },
+          walletBalance: 0,
+          cashbackTotal: 0,
+          referralTotal: 0,
+          redeemedTotal: 0,
+          parties: [],
+          cashbook: [],
+          banks: [],
+          bankTxs: [],
+          rewardHistory: []
+        };
+      }
+
+      var db = loadState();
+      var uiState = {
+        activeTab: "khata",
+        partyFilter: "all",
+        partySearch: "",
+        activePartyId: null,
+        detailViewMode: "passbook",
+        cbFilter: "all",
+        selectedBankCode: "SBI",
+        pendingPinAction: null,
+        pinBuffer: "",
+        receiptCtx: null,
+        lastRecharge: null,
+        entryCtx: null,
+        cameraStream: null,
+        scanInterval: null
+      };
+
+      function loadState() {
+        try {
+          var raw = safeStore.get(STORAGE_KEY);
+          if (!raw) return createFreshState();
+          var parsed = JSON.parse(raw);
+          var base = createFreshState();
+          return Object.assign(base, parsed, {
+            profile: Object.assign(base.profile, (parsed && parsed.profile) || {}),
+            parties: Array.isArray(parsed && parsed.parties) ? parsed.parties : [],
+            cashbook: Array.isArray(parsed && parsed.cashbook) ? parsed.cashbook : [],
+            banks: Array.isArray(parsed && parsed.banks) ? parsed.banks : [],
+            bankTxs: Array.isArray(parsed && parsed.bankTxs) ? parsed.bankTxs : [],
+            rewardHistory: Array.isArray(parsed && parsed.rewardHistory) ? parsed.rewardHistory : []
+          });
+        } catch (e) {
+          return createFreshState();
+        }
+      }
+
+      function saveState() {
+        try {
+          safeStore.set(STORAGE_KEY, JSON.stringify(db));
+        } catch (e) {}
+      }
+
+      /* =====================================================================
+         2. HELPERS, FORMATTING, VOICE & TOAST
+         ===================================================================== */
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function round2(n) {
+        return Math.round((Number(n) || 0) * 100) / 100;
+      }
+
+      function fmtRs(n) {
+        var val = round2(n);
+        var sign = val < 0 ? "-" : "";
+        var abs = Math.abs(val).toLocaleString("en-IN", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+        return sign + "₹" + abs;
+      }
+
+      function todayISO() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function fmtDateShort(iso) {
+        if (!iso) return todayISO();
+        var parts = String(iso).split("-");
+        if (parts.length !== 3) return iso;
+        var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        var m = months[parseInt(parts[1], 10) - 1] || parts[1];
+        return parseInt(parts[2], 10) + " " + m + " " + parts[0];
+      }
+
+      function fmtTimeNow() {
+        return new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+      }
+
+      function initials(name) {
+        var clean = String(name || "KB").trim();
+        var words = clean.split(/\s+/);
+        if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+        return clean.slice(0, 2).toUpperCase();
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = $("toastBanner");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2800);
+      }
+
+      function speakVoice(enText, bodoText) {
+        if (!db.profile.voiceEnabled) return;
+        try {
+          if (!("speechSynthesis" in window)) return;
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(enText + ". " + bodoText);
+          u.lang = "en-IN";
+          u.rate = 1.0;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      function openModal(id) {
+        var m = $(id);
+        if (m) m.classList.add("open");
+      }
+
+      function closeModal(id) {
+        var m = $(id);
+        if (m) m.classList.remove("open");
+        if (id === "scanPayModal") stopCameraScan();
+      }
+
+      /* =====================================================================
+         3. PARTY LEDGER MATH & PASSBOOK / LEDGER RENDERING
+         ===================================================================== */
+      function computePartyBalance(party) {
+        var bal = 0;
+        var txs = Array.isArray(party.txs) ? party.txs : [];
+        for (var i = 0; i < txs.length; i++) {
+          if (txs[i].dir === "gave") {
+            bal = round2(bal + txs[i].amount);
+          } else {
+            bal = round2(bal - txs[i].amount);
+          }
+        }
+        return bal;
+      }
+
+      function getActiveParty() {
+        for (var i = 0; i < db.parties.length; i++) {
+          if (db.parties[i].id === uiState.activePartyId) return db.parties[i];
+        }
+        return null;
+      }
+
+      function renderKhata() {
+        var collectTotal = 0;
+        var payTotal = 0;
+        for (var i = 0; i < db.parties.length; i++) {
+          var b = computePartyBalance(db.parties[i]);
+          if (b > 0) collectTotal = round2(collectTotal + b);
+          else if (b < 0) payTotal = round2(payTotal + Math.abs(b));
+        }
+
+        $("khataCollectTotal").textContent = fmtRs(collectTotal);
+        $("khataPayTotal").textContent = fmtRs(payTotal);
+        $("khataWalletQuick").textContent = fmtRs(db.walletBalance);
+
+        var net = round2(collectTotal - payTotal);
+        if (net > 0) {
+          $("khataNetSummary").textContent = "Net To Collect: " + fmtRs(net);
+        } else if (net < 0) {
+          $("khataNetSummary").textContent = "Net To Pay: " + fmtRs(Math.abs(net));
+        } else {
+          $("khataNetSummary").textContent = "All Khata Balances Settled";
+        }
+
+        var detailView = $("partyDetailView");
+        var listView = $("khataListView");
+        var fab = $("fabAddCustomer");
+        var activeParty = getActiveParty();
+
+        if (uiState.activePartyId && activeParty) {
+          listView.style.display = "none";
+          detailView.style.display = "flex";
+          fab.classList.remove("visible");
+          renderPartyDetail(activeParty);
+          return;
+        }
+
+        uiState.activePartyId = null;
+        detailView.style.display = "none";
+        listView.style.display = "flex";
+        if (uiState.activeTab === "khata") {
+          fab.classList.add("visible");
+        } else {
+          fab.classList.remove("visible");
+        }
+
+        var q = (uiState.partySearch || "").trim().toLowerCase();
+        var filtered = db.parties.filter(function (p) {
+          var bal = computePartyBalance(p);
+          if (uiState.partyFilter === "collect" && bal <= 0) return false;
+          if (uiState.partyFilter === "pay" && bal >= 0) return false;
+          if (uiState.partyFilter === "supplier" && p.role !== "supplier") return false;
+          if (!q) return true;
+          return (p.name || "").toLowerCase().indexOf(q) !== -1 || (p.phone || "").indexOf(q) !== -1;
+        });
+
+        var container = $("partyListContainer");
+        if (filtered.length === 0) {
+          container.innerHTML =
+            '<div class="card" style="text-align:center;padding:22px;">' +
+            '<div class="sub-title" style="margin-bottom:4px;">No Customers / Suppliers Yet</div>' +
+            '<div class="meta-text" style="margin-bottom:12px;">Tap "+ Add Customer" or load demo data to start recording entries.</div>' +
+            '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-navy btn-sm" data-act="open-add-party">+ Add Customer</button>' +
+            '<button type="button" class="btn btn-gold btn-sm" data-act="load-demo-data">✨ Load Demo</button>' +
+            '</div></div>';
+          return;
+        }
+
+        var html = "";
+        for (var j = 0; j < filtered.length; j++) {
+          var pt = filtered[j];
+          var pBal = computePartyBalance(pt);
+          var statusText = "Settled";
+          var balColor = "var(--navy)";
+          if (pBal > 0) {
+            statusText = "To Collect";
+            balColor = "var(--green)";
+          } else if (pBal < 0) {
+            statusText = "To Pay";
+            balColor = "var(--red)";
+          }
+
+          html +=
+            '<div class="party-item" data-open-party="' + pt.id + '">' +
+            '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
+            '<div class="avatar-circle">' + initials(pt.name) + "</div>" +
+            '<div style="min-width:0;">' +
+            '<div class="sub-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(pt.name) + "</div>" +
+            '<div class="meta-text">' + escapeHtml(pt.phone || "No phone") + " • " + (pt.role === "supplier" ? "Supplier" : "Customer") + "</div>" +
+            "</div></div>" +
+            '<div style="text-align:right;flex-shrink:0;">' +
+            '<div class="tabular-nums" style="font-size:16px;font-weight:900;color:' + balColor + ';">' + fmtRs(Math.abs(pBal)) + "</div>" +
+            '<div class="meta-text" style="color:' + balColor + ';font-weight:700;">' + statusText + "</div>" +
+            "</div></div>";
+        }
+        container.innerHTML = html;
+      }
+
+      function renderPartyDetail(party) {
+        var netBal = computePartyBalance(party);
+        $("detailAvatar").textContent = initials(party.name);
+        $("detailPartyName").textContent = party.name;
+        $("detailPartyMeta").textContent = (party.phone || "No phone") + " • " + (party.role === "supplier" ? "Supplier" : "Customer");
+        $("detailTypeBadge").textContent = (party.role || "customer").toUpperCase();
+
+        if (netBal > 0) {
+          $("detailBalStatusLabel").textContent = "To Collect from " + party.name;
+          $("detailNetBalance").textContent = fmtRs(netBal);
+          $("detailNetBalance").style.color = "var(--green)";
+        } else if (netBal < 0) {
+          $("detailBalStatusLabel").textContent = "To Pay to " + party.name;
+          $("detailNetBalance").textContent = fmtRs(Math.abs(netBal));
+          $("detailNetBalance").style.color = "var(--red)";
+        } else {
+          $("detailBalStatusLabel").textContent = "All Settled";
+          $("detailNetBalance").textContent = fmtRs(0);
+          $("detailNetBalance").style.color = "var(--navy)";
+        }
+
+        var isLedger = uiState.detailViewMode === "ledger";
+        $("viewModePassbookBtn").classList.toggle("active", !isLedger);
+        $("viewModeLedgerBtn").classList.toggle("active", isLedger);
+
+        var txs = Array.isArray(party.txs) ? party.txs.slice() : [];
+        $("detailEntriesCount").textContent = txs.length + (txs.length === 1 ? " entry" : " entries") + " • Tap any row to share";
+
+        if (txs.length === 0) {
+          $("detailEntriesList").innerHTML = '<div class="meta-text" style="text-align:center;padding:16px;">No entries yet. Use ↑ Gave ₹ or ↓ Got ₹ below.</div>';
+          return;
+        }
+
+        // Compute running balance chronologically (oldest to newest), then display per mode
+        var running = 0;
+        var enriched = [];
+        for (var i = 0; i < txs.length; i++) {
+          var t = txs[i];
+          running = t.dir === "gave" ? round2(running + t.amount) : round2(running - t.amount);
+          enriched.push({
+            tx: t,
+            runningBal: running
+          });
+        }
+
+        var ordered = isLedger ? enriched : enriched.slice().reverse();
+        var html = "";
+        for (var k = 0; k < ordered.length; k++) {
+          var item = ordered[k];
+          var tx = item.tx;
+          var isGave = tx.dir === "gave";
+          html +=
+            '<div class="tx-row" data-share-party-tx="' + party.id + '|' + tx.id + '">' +
+            '<div style="min-width:0;">' +
+            '<div class="sub-title" style="font-size:13px;">' + fmtDateShort(tx.date) + " • " + escapeHtml(tx.mode || "Cash") + "</div>" +
+            '<div class="meta-text" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' +
+            escapeHtml(tx.note || (isGave ? "Money given" : "Money received")) +
+            " • Bal: " + fmtRs(Math.abs(item.runningBal)) +
+            "</div></div>" +
+            '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">' +
+            '<span class="tabular-nums" style="font-weight:900;font-size:15px;color:' + (isGave ? "var(--red)" : "var(--green)") + ';">' +
+            (isGave ? "−" : "+") + fmtRs(tx.amount) +
+            "</span>" +
+            '<span class="badge badge-green">' + (isGave ? "💬 Share" : "💬 WhatsApp Got") + "</span>" +
+            "</div></div>";
+        }
+        $("detailEntriesList").innerHTML = html;
+      }
+// ... existing code ... -->
+              '<div style="display:flex;gap:6px;">' +
+              (revealed
+                ? '<button type="button" class="btn btn-outline btn-sm" data-hide-bank="' + bk.id + '">🙈 Hide</button>'
+                : '<button type="button" class="btn btn-navy btn-sm" data-check-bank="' + bk.id + '">🔍 Check Balance</button>') +
+              "</div></div></div>";
+          }
+          bankContainer.innerHTML = bHtml;
+        }
+// ... existing code ... -->
+      function shareAllPartyEntriesWhatsApp(party) {
+        var txs = party.txs || [];
+        var lines = ["*" + (db.profile.shopName || "KHATA BOHI PRO") + " — FULL STATEMENT*", "Party: " + party.name, ""];
+        for (var i = 0; i < txs.length; i++) {
+          var t = txs[i];
+          lines.push(
+            (i + 1) + ". " + fmtDateShort(t.date) + " | " + (t.dir === "gave" ? "Gave −" : "Got +") + fmtRs(t.amount) +
+            " (" + (t.mode || "Cash") + (t.note ? " - " + t.note : "") + ")"
+          );
+        }
+        var net = computePartyBalance(party);
+        lines.push("", "Current Net Balance: " + fmtRs(Math.abs(net)) + (net > 0 ? " (To Collect)" : net < 0 ? " (To Pay)" : " (Settled)"));
+
+        openCustomReceipt(
+          "All Entries Statement",
+          "Party",
+          party.name,
+          Math.abs(net),
+          net >= 0 ? "var(--green)" : "var(--red)",
+          txs.length + " entries",
+          "Net Balance",
+          fmtRs(Math.abs(net)),
+          party.phone || "",
+          lines.join("\n")
+        );
+      }
+
+      function shareGotMoneyPartyWhatsApp(party) {
+        var txs = party.txs || [];
+        var gotList = [];
+        var gotSum = 0;
+        for (var i = 0; i < txs.length; i++) {
+          if (txs[i].dir === "got") {
+            gotList.push(txs[i]);
+            gotSum = round2(gotSum + txs[i].amount);
+          }
+        }
+        var net = computePartyBalance(party);
+        var lines = [
+          "*" + (db.profile.shopName || "KHATA BOHI PRO") + " — MONEY RECEIVED (GOT) RECEIPT*",
+          "Customer: " + party.name,
+          "Total Got (Money Received): +" + fmtRs(gotSum),
+          ""
+        ];
+        if (gotList.length === 0) {
+          lines.push("No Got (Money Received) entries recorded yet.");
+        } else {
+          for (var j = 0; j < gotList.length; j++) {
+            var g = gotList[j];
+            lines.push((j + 1) + ". " + fmtDateShort(g.date) + " | +" + fmtRs(g.amount) + " (" + (g.mode || "Cash") + (g.note ? " - " + g.note : "") + ")");
+          }
+        }
+        lines.push("", "Current Net Balance: " + fmtRs(Math.abs(net)) + (net > 0 ? " (To Collect)" : net < 0 ? " (To Pay)" : " (Settled)"));
+
+        openCustomReceipt(
+          "Got Money Sent to WhatsApp",
+          "Customer",
+          party.name,
+          gotSum,
+          "var(--green)",
+          gotList.length + " Got entries",
+          "Net Balance",
+          fmtRs(Math.abs(net)),
+          party.phone || "",
+          lines.join("\n")
+        );
+      }
+// ... existing code ... -->
+            case "share-all-party-wa":
+              var actP = getActiveParty();
+              if (actP) shareAllPartyEntriesWhatsApp(actP);
+              break;
+
+            case "share-got-party-wa":
+              var gotParty = getActiveParty();
+              if (gotParty) shareGotMoneyPartyWhatsApp(gotParty);
+              break;
+
+            case "check-balance-hub":
+              if (db.banks.length === 0) {
+                loadSampleBanks();
+              }
+              var firstBk = db.banks[0];
+              if (!firstBk) {
+                switchTab("balance");
+                openModal("addBankModal");
+                break;
+              }
+              runWithPin(
+                "Check " + firstBk.short + " Balance",
+                "Enter 4-digit PIN for A/c " + firstBk.last4,
+                function () {
+                  for (var idx = 0; idx < db.banks.length; idx++) {
+                    db.banks[idx].revealed = true;
+                    db.banks[idx].lastChecked = fmtTimeNow();
+                  }
+                  saveState();
+                  renderAll();
+                  showToast("✓ Balance Revealed: " + firstBk.short + " " + fmtRs(firstBk.balance));
+                  speakVoice(
+                    firstBk.short + " balance is rupees " + firstBk.balance,
+                    firstBk.short + " ni tangka " + firstBk.balance
+                  );
+                }
+              );
+              break;
+
+            case "open-entry-gave":
+// ... existing code ... -->
+              "</div>" +
+              '<button type="button" class="btn btn-red btn-sm" data-remove-bank="' + bk.id + '">🗑️ Remove</button>' +
+              "</div>" +
+              '<div class="bank-bal-box">' +
+              '<div>' +
+              '<div class="meta-text">' + noteLabel + (bk.lastChecked ? " • " + escapeHtml(bk.lastChecked) : "") + "</div>" +
+              '<div class="tabular-nums" style="font-size:19px;font-weight:900;color:var(--navy);">' +
+              (revealed ? fmtRs(bk.balance) : "₹ ••••••") +
+              "</div></div>" +
+              '<div style="display:flex;gap:6px;">' +
+              (revealed
+                ? '<button type="button" class="btn btn-outline btn-sm" data-hide-bank="' + bk.id + '">🙈 Hide</button>'
+                : '<button type="button" class="btn btn-navy btn-sm" data-check-bank="' + bk.id + '">Check Balance</button>') +
+              "</div></div></div>";
+          }
+          bankContainer.innerHTML = bHtml;
+        }
+
+        $("bankTxCountBadge").textContent = db.bankTxs.length + (db.bankTxs.length === 1 ? " item" : " items");
+        var txContainer = $("bankTxList");
+        if (db.bankTxs.length === 0) {
+          txContainer.innerHTML = '<div class="meta-text" style="text-align:center;padding:12px;">No payment or balance history yet.</div>';
+        } else {
+          var tHtml = "";
+          for (var k = 0; k < db.bankTxs.length; k++) {
+            var tx = db.bankTxs[k];
+            var isIn = tx.dir === "in";
+            tHtml +=
+              '<div class="tx-row" style="cursor:default;">' +
+              '<div>' +
+              '<div class="sub-title" style="font-size:13px;">' + escapeHtml(tx.title) + "</div>" +
+              '<div class="meta-text">' + escapeHtml(tx.sub || "") + "</div>" +
+              "</div>" +
+              '<span class="tabular-nums" style="font-weight:900;font-size:15px;color:' + (isIn ? "var(--green)" : "var(--red)") + ';">' +
+              (isIn ? "+" : "−") + fmtRs(tx.amount) +
+              "</span></div>";
+          }
+          txContainer.innerHTML = tHtml;
+        }
+
+        populatePaymentSources();
+        updateRechargePreview();
+      }
+
+      /* =====================================================================
+         6. REWARD & REFERRAL ANALYTICS RENDERING
+         ===================================================================== */
+      function renderRewards() {
+        $("rewWalletBal").textContent = fmtRs(db.walletBalance);
+        $("rewCashbackTotal").textContent = fmtRs(db.cashbackTotal);
+        $("rewReferralTotal").textContent = fmtRs(db.referralTotal);
+        $("rewRedeemedTotal").textContent = fmtRs(db.redeemedTotal);
+
+        var earnedSum = round2(db.cashbackTotal + db.referralTotal);
+        var pct = earnedSum > 0 ? Math.min(100, Math.round((db.redeemedTotal / earnedSum) * 100)) : 0;
+        $("rewSharePct").textContent = pct + "% used";
+        $("rewProgressBar").style.width = pct + "%";
+
+        var listEl = $("rewardHistoryList");
+        if (db.rewardHistory.length === 0) {
+          listEl.innerHTML = '<div class="meta-text" style="text-align:center;padding:14px;">Complete a recharge or claim a referral bonus to earn wallet rupees.</div>';
+          return;
+        }
+
+        var html = "";
+        for (var i = 0; i < db.rewardHistory.length; i++) {
+          var item = db.rewardHistory[i];
+          var isRedeem = item.type === "redeem";
+          html +=
+            '<div class="tx-row" style="cursor:default;">' +
+            '<div>' +
+            '<div class="sub-title" style="font-size:13px;">' + escapeHtml(item.title) + "</div>" +
+            '<div class="meta-text">' + escapeHtml(item.date || "") + "</div>" +
+            "</div>" +
+            '<span class="tabular-nums" style="font-weight:900;font-size:15px;color:' + (isRedeem ? "var(--red)" : "var(--green)") + ';">' +
+            (isRedeem ? "−" : "+") + fmtRs(item.amount) +
+            "</span></div>";
+        }
+        listEl.innerHTML = html;
+      }
+
+      /* =====================================================================
+         7. SETTINGS & GLOBAL RENDER
+         ===================================================================== */
+      function renderSettings() {
+        $("hdrShopName").textContent = db.profile.shopName || "KHATA BOHI PRO";
+        $("hdrOwnerSub").textContent = (db.profile.ownerName || "Bodo Merchant") + " • Wallet & UPI Ledger";
+        $("brandMonogram").textContent = initials(db.profile.shopName || "KB");
+        $("hdrVoiceBtn").textContent = db.profile.voiceEnabled ? "🔊 Voice" : "🔇 Muted";
+
+        $("cfgShopName").value = db.profile.shopName || "";
+        $("cfgOwnerName").value = db.profile.ownerName || "";
+        $("cfgPhone").value = db.profile.phone || "";
+        $("cfgMpin").value = db.profile.mpin || "1234";
+        $("cfgPinRequired").checked = !!db.profile.pinRequired;
+        $("cfgVoiceEnabled").checked = !!db.profile.voiceEnabled;
+        $("pinHintCode").textContent = db.profile.mpin || "1234";
+      }
+
+      function renderAll() {
+        renderSettings();
+        renderKhata();
+        renderCashbook();
+        renderBalanceTab();
+        renderRewards();
+      }
+
+      function switchTab(tabName) {
+        uiState.activeTab = tabName;
+        var panes = document.querySelectorAll(".tab-pane");
+        for (var i = 0; i < panes.length; i++) {
+          panes[i].classList.toggle("active", panes[i].id === "pane-" + tabName);
+        }
+        var navs = document.querySelectorAll(".nav-btn");
+        for (var j = 0; j < navs.length; j++) {
+          navs[j].classList.toggle("active", navs[j].getAttribute("data-tab") === tabName);
+        }
+        if (tabName !== "khata") {
+          uiState.activePartyId = null;
+        }
+        renderAll();
+      }
+
+      /* =====================================================================
+         8. PIN VERIFICATION & ANY 4-DIGIT PIN SETUP
+         ===================================================================== */
+      function runWithPin(title, subtitle, onVerified) {
+        if (!db.profile.pinRequired) {
+          onVerified();
+          return;
+        }
+        uiState.pinBuffer = "";
+        uiState.pendingPinAction = onVerified;
+        $("pinPadTitle").textContent = title || "Enter 4-Digit PIN";
+        $("pinPadSubtitle").textContent = subtitle || "Enter your 4-digit PIN";
+        $("pinPadErr").textContent = "";
+        $("pinHintCode").textContent = db.profile.mpin || "1234";
+        updatePinDots();
+        openModal("pinPadModal");
+      }
+
+      function updatePinDots() {
+        var dots = $("pinDots").querySelectorAll(".pin-dot");
+        for (var i = 0; i < dots.length; i++) {
+          dots[i].classList.toggle("filled", i < uiState.pinBuffer.length);
+        }
+      }
+
+      function pushPinDigit(k) {
+        $("pinPadErr").textContent = "";
+        if (k === "clear") {
+          uiState.pinBuffer = "";
+          updatePinDots();
+          return;
+        }
+        if (k === "del") {
+          uiState.pinBuffer = uiState.pinBuffer.slice(0, -1);
+          updatePinDots();
+          return;
+        }
+        if (!/^\d$/.test(k) || uiState.pinBuffer.length >= 4) return;
+        uiState.pinBuffer += k;
+        updatePinDots();
+
+        if (uiState.pinBuffer.length === 4) {
+          var entered = uiState.pinBuffer;
+          var expected = String(db.profile.mpin || "1234");
+          if (entered === expected) {
+            var fn = uiState.pendingPinAction;
+            uiState.pendingPinAction = null;
+            uiState.pinBuffer = "";
+            updatePinDots();
+            closeModal("pinPadModal");
+            if (typeof fn === "function") fn();
+          } else {
+            $("pinPadErr").textContent = "Incorrect PIN. Active PIN is " + expected + " (or tap Auto-Fill / Change PIN).";
+            uiState.pinBuffer = "";
+            updatePinDots();
+          }
+        }
+      }
+
+      /* =====================================================================
+         9. RECEIPT BUILDER & WHATSAPP / SMS / COPY SHARING
+         ===================================================================== */
+      function syncReceiptLinks() {
+        var phoneRaw = ($("rcptPhoneEdit").value || "").replace(/\D/g, "");
+        var phone10 = phoneRaw.slice(-10);
+        var msg = $("rcptMsgBox").value || "";
+        var waNumber = phone10.length === 10 ? "91" + phone10 : "";
+        var waUrl = "https://api.whatsapp.com/send?" + (waNumber ? "phone=" + waNumber + "&" : "") + "text=" + encodeURIComponent(msg);
+        $("rcptWaBtn").setAttribute("data-wa-url", waUrl);
+        $("rcptSmsLink").setAttribute("href", "sms:" + (phone10.length === 10 ? phone10 : "") + "?body=" + encodeURIComponent(msg));
+      }
+
+      function openPartyEntryReceipt(party, tx) {
+        var balAfter = 0;
+        var txs = party.txs || [];
+        for (var i = 0; i < txs.length; i++) {
+          balAfter = txs[i].dir === "gave" ? round2(balAfter + txs[i].amount) : round2(balAfter - txs[i].amount);
+          if (txs[i].id === tx.id) break;
+        }
+        var currentNet = computePartyBalance(party);
+        var isGave = tx.dir === "gave";
+        var shop = db.profile.shopName || "KHATA BOHI PRO";
+
+        var msg =
+          "*" + shop + " — ENTRY RECEIPT*\n" +
+          "Party: " + party.name + "\n" +
+          (isGave ? "You Gave: " : "Money Received (Got): ") + fmtRs(tx.amount) + "\n" +
+          "Date & Mode: " + fmtDateShort(tx.date) + " (" + (tx.mode || "Cash") + ")\n" +
+          "Note: " + (tx.note || (isGave ? "Gave" : "Money received")) + "\n" +
+          "Balance After Entry: " + fmtRs(Math.abs(balAfter)) + (balAfter > 0 ? " (To Collect)" : balAfter < 0 ? " (To Pay)" : " (Settled)") + "\n" +
+          "Current Net Balance: " + fmtRs(Math.abs(currentNet)) + (currentNet > 0 ? " (To Collect)" : currentNet < 0 ? " (To Pay)" : " (Settled)");
+
+        $("receiptModalTitle").textContent = isGave ? "You Gave Receipt" : "Money Received Receipt";
+        $("rcptPartyLbl").textContent = "Party";
+        $("rcptPartyName").textContent = party.name;
+        $("rcptEntryLabel").textContent = isGave ? "You Gave" : "Money Received";
+        $("rcptEntryAmt").textContent = fmtRs(tx.amount);
+        $("rcptEntryAmt").style.color = isGave ? "var(--red)" : "var(--green)";
+        $("rcptDateMode").textContent = fmtDateShort(tx.date) + " • " + (tx.mode || "Cash");
+        $("rcptNetLbl").textContent = "Current Balance";
+        $("rcptNetBal").textContent = fmtRs(Math.abs(currentNet));
+        $("rcptPhoneEdit").value = party.phone || "";
+        $("rcptMsgBox").value = msg;
+        $("rcptDeleteEntryBtn").style.display = "block";
+
+        uiState.receiptCtx = { kind: "party", partyId: party.id, txId: tx.id };
+        syncReceiptLinks();
+        openModal("receiptModal");
+      }
+
+      function openCashbookReceipt(cbRow) {
+        var isIn = cbRow.dir === "in";
+        var shop = db.profile.shopName || "KHATA BOHI PRO";
+        var msg =
+          "*" + shop + " — CASHBOOK RECEIPT*\n" +
+          (isIn ? "Money In: " : "Money Out: ") + fmtRs(cbRow.amount) + "\n" +
+          "Date & Mode: " + fmtDateShort(cbRow.date) + " (" + (cbRow.mode || "Cash") + ")\n" +
+          "Note: " + (cbRow.note || (isIn ? "Money In" : "Money Out"));
+
+        $("receiptModalTitle").textContent = isIn ? "Money In Receipt" : "Money Out Receipt";
+        $("rcptPartyLbl").textContent = "Cashbook";
+        $("rcptPartyName").textContent = isIn ? "Money In" : "Money Out";
+        $("rcptEntryLabel").textContent = "Amount";
+        $("rcptEntryAmt").textContent = fmtRs(cbRow.amount);
+        $("rcptEntryAmt").style.color = isIn ? "var(--green)" : "var(--red)";
+        $("rcptDateMode").textContent = fmtDateShort(cbRow.date) + " • " + (cbRow.mode || "Cash");
+        $("rcptNetLbl").textContent = "Mode";
+        $("rcptNetBal").textContent = cbRow.mode || "Cash";
+        $("rcptPhoneEdit").value = "";
+        $("rcptMsgBox").value = msg;
+        $("rcptDeleteEntryBtn").style.display = "none";
+
+        uiState.receiptCtx = { kind: "cashbook", cbId: cbRow.id };
+        syncReceiptLinks();
+        openModal("receiptModal");
+      }
+
+      function openCustomReceipt(title, partyLbl, partyVal, amtVal, amtColor, subLeft, netLbl, netVal, phoneVal, msgText) {
+        $("receiptModalTitle").textContent = title;
+        $("rcptPartyLbl").textContent = partyLbl;
+        $("rcptPartyName").textContent = partyVal;
+        $("rcptEntryLabel").textContent = "Amount";
+        $("rcptEntryAmt").textContent = fmtRs(amtVal);
+        $("rcptEntryAmt").style.color = amtColor;
+        $("rcptDateMode").textContent = subLeft;
+        $("rcptNetLbl").textContent = netLbl;
+        $("rcptNetBal").textContent = netVal;
+        $("rcptPhoneEdit").value = phoneVal || "";
+        $("rcptMsgBox").value = msgText;
+        $("rcptDeleteEntryBtn").style.display = "none";
+        uiState.receiptCtx = { kind: "custom" };
+        syncReceiptLinks();
+        openModal("receiptModal");
+      }
+
+      function shareAllPartyEntriesWhatsApp(party) {
+        var txs = party.txs || [];
+        var lines = ["*" + (db.profile.shopName || "KHATA BOHI PRO") + " — FULL STATEMENT*", "Party: " + party.name, ""];
+        for (var i = 0; i < txs.length; i++) {
+          var t = txs[i];
+          lines.push(
+            (i + 1) + ". " + fmtDateShort(t.date) + " | " + (t.dir === "gave" ? "Gave −" : "Got +") + fmtRs(t.amount) +
+            " (" + (t.mode || "Cash") + (t.note ? " - " + t.note : "") + ")"
+          );
+        }
+        var net = computePartyBalance(party);
+        lines.push("", "Current Net Balance: " + fmtRs(Math.abs(net)) + (net > 0 ? " (To Collect)" : net < 0 ? " (To Pay)" : " (Settled)"));
+
+        openCustomReceipt(
+          "All Entries Statement",
+          "Party",
+          party.name,
+          Math.abs(net),
+          net >= 0 ? "var(--green)" : "var(--red)",
+          txs.length + " entries",
+          "Net Balance",
+          fmtRs(Math.abs(net)),
+          party.phone || "",
+          lines.join("\n")
+        );
+      }
+
+      function shareCashbookWhatsApp() {
+        var totalIn = 0;
+        var totalOut = 0;
+        for (var i = 0; i < db.cashbook.length; i++) {
+          if (db.cashbook[i].dir === "in") totalIn = round2(totalIn + db.cashbook[i].amount);
+          else totalOut = round2(totalOut + db.cashbook[i].amount);
+        }
+        var net = round2(totalIn - totalOut);
+        var msg =
+          "*" + (db.profile.shopName || "KHATA BOHI PRO") + " — CASHBOOK SUMMARY*\n" +
+          "Money In: +" + fmtRs(totalIn) + "\n" +
+          "Money Out: −" + fmtRs(totalOut) + "\n" +
+          "Net Cashflow: " + fmtRs(net);
+
+        openCustomReceipt("Cashbook Summary", "Register", "Daily Cashbook", Math.abs(net), net >= 0 ? "var(--green)" : "var(--red)", fmtDateShort(todayISO()), "Net Cashflow", fmtRs(net), "", msg);
+      }
+
+      function shareReferralWhatsApp() {
+        var msg =
+          "Join *" + (db.profile.shopName || "KHATA BOHI PRO") + "* for Khata Ledger, UPI & Instant Recharge Cashback! Wallet Credits: " + fmtRs(db.walletBalance);
+        openCustomReceipt("Invite & Earn Referral", "Referral Bonus", "Up to ₹250 Wallet ₹", 250, "var(--green)", "Instant Wallet Credit", "Your Wallet", fmtRs(db.walletBalance), "", msg);
+      }
+
+      function copyTextFallback(text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).catch(function () {});
+          }
+        } catch (e) {}
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        } catch (e) {}
+        showToast("📋 Copied to clipboard!");
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /* =====================================================================
+         10. CAMERA SCANNER & SAMPLE SHOP QRs
+         ===================================================================== */
+      function stopCameraScan() {
+        if (uiState.scanInterval) {
+          clearInterval(uiState.scanInterval);
+          uiState.scanInterval = null;
+        }
+        if (uiState.cameraStream) {
+          try {
+            var tracks = uiState.cameraStream.getTracks();
+            for (var i = 0; i < tracks.length; i++) tracks[i].stop();
+          } catch (e) {}
+          uiState.cameraStream = null;
+        }
+        var vid = $("qrVideoEl");
+        if (vid) {
+          vid.style.display = "none";
+          vid.srcObject = null;
+        }
+      }
+
+      function parseUpiPayload(raw) {
+        var s = String(raw || "").trim();
+        if (s.toLowerCase().indexOf("upi://pay") === 0) {
+          try {
+            var qPart = s.split("?")[1] || "";
+            var params = new URLSearchParams(qPart);
+            var pa = params.get("pa");
+            var pn = params.get("pn");
+            var am = params.get("am");
+            if (pa) $("shopUpiId").value = pa;
+            if (pn) $("shopOwnerName").value = pn;
+            if (am && Number(am) > 0) $("scanPayAmt").value = am;
+            $("qrStatusCaption").textContent = "✓ UPI QR Read: " + (pn || pa);
+            return;
+          } catch (e) {}
+        }
+        if (s) {
+          $("shopUpiId").value = s;
+          $("qrStatusCaption").textContent = "✓ QR Code Read: " + s;
+        }
+      }
+
+      function startCameraScan() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          $("qrStatusCaption").textContent = "Camera not available in this preview frame. Use Sample Shop QR or Upload QR.";
+          return;
+        }
+        stopCameraScan();
+        navigator.mediaDevices
+          .getUserMedia({ video: { facingMode: "environment" } })
+          .then(function (stream) {
+            uiState.cameraStream = stream;
+            var vid = $("qrVideoEl");
+            vid.srcObject = stream;
+            vid.style.display = "block";
+            vid.play().catch(function () {});
+            $("qrStatusCaption").textContent = "Camera active — point at Shop QR code";
+
+            if ("BarcodeDetector" in window) {
+              var det = new BarcodeDetector({ formats: ["qr_code"] });
+              uiState.scanInterval = setInterval(function () {
+                if (!vid || vid.readyState < 2) return;
+                det
+                  .detect(vid)
+                  .then(function (codes) {
+                    if (codes && codes.length > 0 && codes[0].rawValue) {
+                      parseUpiPayload(codes[0].rawValue);
+                      stopCameraScan();
+                    }
+                  })
+                  .catch(function () {});
+              }, 500);
+            }
+          })
+          .catch(function () {
+            $("qrStatusCaption").textContent = "Camera permission not granted in preview. Pick a Sample Shop QR or Upload QR.";
+          });
+      }
+
+      /* =====================================================================
+         11. BANK PICKER & DEMO DATA PRESETS
+         ===================================================================== */
+      function renderBankPicker() {
+        var q = ($("bankSearchInput").value || "").trim().toLowerCase();
+        var matches = INDIAN_BANKS.filter(function (b) {
+          if (!q) return true;
+          return b.name.toLowerCase().indexOf(q) !== -1 || b.code.toLowerCase().indexOf(q) !== -1;
+        });
+
+        var html = "";
+        for (var i = 0; i < matches.length; i++) {
+          var b = matches[i];
+          var sel = b.code === uiState.selectedBankCode;
+          html +=
+            '<button type="button" class="bank-pick-btn ' + (sel ? "selected" : "") + '" data-pick-bank="' + b.code + '">' +
+            '<span class="badge badge-blue">' + b.code + "</span>" +
+            '<span style="font-size:12px;font-weight:800;color:var(--navy);">' + escapeHtml(b.short) + "</span>" +
+            "</button>";
+        }
+        $("bankPickerGrid").innerHTML = html || '<div class="meta-text">No matching bank.</div>';
+      }
+
+      function loadSampleBanks() {
+        db.banks = [
+          {
+            id: "bk-sbi-" + Date.now(),
+            code: "SBI",
+            name: "State Bank of India",
+            short: "SBI Bank",
+            ifsc: "SBIN0004128",
+            phone: db.profile.phone || "9401868500",
+            last4: "9837",
+            accType: "Savings",
+            balance: 18500,
+            revealed: false,
+            lastChecked: ""
+          },
+          {
+            id: "bk-agvb-" + (Date.now() + 1),
+            code: "AGVB",
+            name: "Assam Gramin Vikash Bank",
+            short: "AGVB",
+            ifsc: "UTBI0AGVBXX",
+            phone: db.profile.phone || "9401868500",
+            last4: "4412",
+            accType: "Savings",
+            balance: 9200,
+            revealed: false,
+            lastChecked: ""
+          }
+        ];
+        saveState();
+        renderBalanceTab();
+        showToast("✓ Loaded sample SBI (A/c 9837) & AGVB (A/c 4412) accounts");
+      }
+
+      function loadDemoData(customCfg) {
+        var cfg = customCfg || {
+          custName: "Hiran Basumatary",
+          custPhone: "9401868500",
+          walletAmt: 500,
+          sbiBal: 18500
+        };
+
+        db.walletBalance = round2(cfg.walletAmt);
+        db.cashbackTotal = 25;
+        db.referralTotal = 250;
+        db.redeemedTotal = 0;
+
+        db.parties = [
+          {
+            id: "p-1",
+            name: cfg.custName || "Hiran Basumatary",
+            phone: cfg.custPhone || "9401868500",
+            role: "customer",
+            txs: [
+              { id: "t-1", dir: "gave", amount: 12000, mode: "Cash", date: todayISO(), note: "Opening balance" },
+              { id: "t-2", dir: "got", amount: 200, mode: "Cash", date: todayISO(), note: "Money received" },
+              { id: "t-3", dir: "got", amount: 200, mode: "Cash", date: todayISO(), note: "Money received" },
+              { id: "t-4", dir: "got", amount: 300, mode: "Cash", date: todayISO(), note: "Money received" }
+            ]
+          },
+          {
+            id: "p-2",
+            name: "Dhananjay Narzary",
+            phone: "9864011223",
+            role: "customer",
+            txs: [
+              { id: "t-5", dir: "gave", amount: 4500, mode: "UPI", date: todayISO(), note: "Shop credit" }
+            ]
+          },
+          {
+            id: "p-3",
+            name: "Kokrajhar Traders",
+            phone: "9706055443",
+            role: "supplier",
+            txs: [
+              { id: "t-6", dir: "got", amount: 6500, mode: "Bank Transfer", date: todayISO(), note: "Stock supply" }
+            ]
+          }
+        ];
+
+        db.cashbook = [
+          { id: "cb-1", dir: "in", amount: 2400, mode: "Cash", date: todayISO(), note: "Counter sales" },
+          { id: "cb-2", dir: "out", amount: 850, mode: "UPI", date: todayISO(), note: "Shop tea & packaging" }
+        ];
+
+        db.banks = [
+          {
+            id: "bk-demo-sbi",
+            code: "SBI",
+            name: "State Bank of India",
+            short: "SBI Bank",
+            ifsc: "SBIN0004128",
+            phone: cfg.custPhone || "9401868500",
+            last4: "9837",
+            accType: "Savings",
+            balance: round2(cfg.sbiBal),
+            revealed: false,
+            lastChecked: ""
+          }
+        ];
+
+        db.bankTxs = [
+          { id: "btx-1", dir: "in", amount: 250, title: "Referral Bonus Credited to Wallet", sub: "Ready for next recharge" }
+        ];
+
+        db.rewardHistory = [
+          { id: "rw-1", type: "referral", title: "Referral Rupee Bonus", amount: 250, date: fmtDateShort(todayISO()) },
+          { id: "rw-2", type: "cashback", title: "Recharge Cashback Bonus", amount: 25, date: fmtDateShort(todayISO()) }
+        ];
+
+        saveState();
+        renderAll();
+        showToast("✨ Demo data loaded!");
+      }
+
+      /* =====================================================================
+         12. EVENT WIRING (DIRECT FORM/INPUT HANDLERS + DELEGATED ACTIONS)
+         ===================================================================== */
+      function bindEvents() {
+        // Bottom Tab Navigation
+        document.querySelector(".bottom-nav").addEventListener("click", function (e) {
+          var btn = e.target.closest("[data-tab]");
+          if (!btn) return;
+          switchTab(btn.getAttribute("data-tab"));
+        });
+
+        // Party Search & Filter Chips
+        $("partySearchInput").addEventListener("input", function (e) {
+          uiState.partySearch = e.target.value;
+          renderKhata();
+        });
+
+        $("partyFilterChips").addEventListener("click", function (e) {
+          var chip = e.target.closest("[data-party-filter]");
+          if (!chip) return;
+          uiState.partyFilter = chip.getAttribute("data-party-filter");
+          var all = $("partyFilterChips").querySelectorAll(".chip");
+          for (var i = 0; i < all.length; i++) all[i].classList.toggle("active", all[i] === chip);
+          renderKhata();
+        });
+
+        // Cashbook Filter Chips
+        $("cbFilterChips").addEventListener("click", function (e) {
+          var chip = e.target.closest("[data-cb-filter]");
+          if (!chip) return;
+          uiState.cbFilter = chip.getAttribute("data-cb-filter");
+          renderCashbook();
+        });
+
+        // Recharge Live Preview Listeners
+        ["rcServiceType", "rcAmount", "rcUseWalletChk"].forEach(function (id) {
+          var el = $(id);
+          if (el) {
+            el.addEventListener("input", updateRechargePreview);
+            el.addEventListener("change", updateRechargePreview);
+          }
+        });
+
+        $("rcQuickPlans").addEventListener("click", function (e) {
+          var chip = e.target.closest("[data-rc-plan]");
+          if (!chip) return;
+          $("rcAmount").value = chip.getAttribute("data-rc-plan");
+          var chips = $("rcQuickPlans").querySelectorAll(".chip");
+          for (var i = 0; i < chips.length; i++) chips[i].classList.toggle("active", chips[i] === chip);
+          updateRechargePreview();
+        });
+
+        // Recharge Form Submit
+        $("rechargeForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          $("rcFormErr").textContent = "";
+
+          var sel = $("rcServiceType");
+          var opt = sel.options[sel.selectedIndex];
+          var service = sel.value;
+          var cbPct = opt ? Number(opt.getAttribute("data-cb")) || 5 : 5;
+          var operator = $("rcOperator").value;
+          var number = ($("rcNumber").value || "").trim() || (db.parties[0] && db.parties[0].phone) || "9401868500";
+          if (!$("rcNumber").value.trim()) $("rcNumber").value = number;
+
+          var amt = round2($("rcAmount").value);
+          if (amt <= 0) {
+            amt = 299;
+            $("rcAmount").value = "299";
+          }
+
+          var useWallet = $("rcUseWalletChk").checked;
+          var autoCover = $("rcAutoTopupChk").checked;
+          var srcVal = $("rcPaySource").value;
+
+          var walletAvail = Math.max(0, round2(db.walletBalance));
+          var walletUsed = useWallet ? Math.min(amt, walletAvail) : 0;
+          var remaining = round2(Math.max(0, amt - walletUsed));
+
+          if (remaining > 0) {
+            if (srcVal === "wallet") {
+              if (autoCover) {
+                var cover = round2(remaining - Math.max(0, round2(walletAvail - walletUsed)));
+                if (cover > 0) {
+                  db.walletBalance = round2(db.walletBalance + cover);
+                  walletAvail = db.walletBalance;
+                  db.bankTxs.unshift({
+                    id: "btx-" + Date.now(),
+                    dir: "in",
+                    amount: cover,
+                    title: "Auto Wallet Top-Up for Recharge",
+                    sub: fmtDateShort(todayISO()) + " • " + fmtTimeNow()
+                  });
+                }
+                walletUsed = amt;
+                remaining = 0;
+              } else {
+                $("rcFormErr").textContent = "Wallet balance is " + fmtRs(walletAvail) + ". Add money or enable auto-cover.";
+                return;
+              }
+            } else {
+              var bk = null;
+              for (var i = 0; i < db.banks.length; i++) {
+                if (db.banks[i].id === srcVal) {
+                  bk = db.banks[i];
+                  break;
+                }
+              }
+              if (bk) {
+                if (bk.balance >= remaining) {
+                  bk.balance = round2(bk.balance - remaining);
+                } else if (autoCover) {
+                  var bCover = round2(remaining - bk.balance);
+                  bk.balance = 0;
+                  db.bankTxs.unshift({
+                    id: "btx-" + Date.now(),
+                    dir: "in",
+                    amount: bCover,
+                    title: "Auto Settlement • " + bk.short,
+                    sub: fmtDateShort(todayISO()) + " • " + fmtTimeNow()
+                  });
+                } else {
+                  $("rcFormErr").textContent = "Insufficient balance in " + bk.short + ". Add money or enable auto-cover.";
+                  return;
+                }
+              }
+            }
+          }
+
+          var cashbackEarned = Math.min(100, round2(amt * (cbPct / 100)));
+          db.walletBalance = round2(Math.max(0, walletAvail - walletUsed + cashbackEarned));
+          db.cashbackTotal = round2(db.cashbackTotal + cashbackEarned);
+
+          if (walletUsed > 0) {
+            db.redeemedTotal = round2(db.redeemedTotal + walletUsed);
+            db.rewardHistory.unshift({
+              id: "rw-" + Date.now(),
+              type: "redeem",
+              title: "Used Wallet in " + operator + " (" + number + ")",
+              amount: walletUsed,
+              date: fmtDateShort(todayISO()) + " • " + fmtTimeNow()
+            });
+          }
+
+          db.rewardHistory.unshift({
+            id: "rw-" + (Date.now() + 1),
+            type: "cashback",
+            title: "Instant Cashback (" + cbPct + "%) • " + operator,
+            amount: cashbackEarned,
+            date: fmtDateShort(todayISO()) + " • " + fmtTimeNow()
+          });
+
+          db.bankTxs.unshift({
+            id: "btx-" + (Date.now() + 2),
+            dir: "out",
+            amount: amt,
+            title: "✓ Recharge: " + operator + " (" + number + ")",
+            sub: service + " • Cashback +" + fmtRs(cashbackEarned) + " in Wallet"
+          });
+
+          db.cashbook.unshift({
+            id: "cb-" + (Date.now() + 3),
+            dir: "out",
+            amount: amt,
+            mode: "Recharge",
+            date: todayISO(),
+            note: operator + " (" + number + ") • CB +" + fmtRs(cashbackEarned)
+          });
+
+          uiState.lastRecharge = {
+            service: service,
+            operator: operator,
+            number: number,
+            amount: amt,
+            walletUsed: walletUsed,
+            cashbackEarned: cashbackEarned
+          };
+
+          saveState();
+          renderAll();
+
+          $("rcSuccessBox").style.display = "block";
+          $("rcSuccessText").textContent =
+            "✓ Recharge Successful (" + fmtRs(amt) + ") • +" + fmtRs(cashbackEarned) + " Cashback in Wallet";
+
+          showToast("✓ Recharge successful! +" + fmtRs(cashbackEarned) + " cashback added to Wallet");
+          speakVoice(
+            "Recharge successful. Cashback rupees " + cashbackEarned + " added to wallet",
+            "Recharge jaigangbai. " + cashbackEarned + " tangka cashback wallet ao habbai"
+          );
+        });
+
+        // Add Customer Form
+        $("partyForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          $("partyFormErr").textContent = "";
+          var name = ($("partyNameInput").value || "").trim();
+          var phone = ($("partyPhoneInput").value || "").replace(/\D/g, "").slice(0, 10);
+          var role = $("partyRoleInput").value;
+          var openAmt = round2($("partyOpeningBalInput").value);
+          var openDir = $("partyOpeningDirInput").value;
+
+          if (!name) {
+            $("partyFormErr").textContent = "Please enter customer or supplier name.";
+            return;
+          }
+
+          var txs = [];
+          if (openAmt > 0) {
+            txs.push({
+              id: "tx-" + Date.now(),
+              dir: openDir,
+              amount: openAmt,
+              mode: "Cash",
+              date: todayISO(),
+              note: "Opening balance"
+            });
+          }
+
+          var newParty = {
+            id: "p-" + Date.now(),
+            name: name,
+            phone: phone,
+            role: role,
+            txs: txs
+          };
+          db.parties.unshift(newParty);
+          saveState();
+          closeModal("partyModal");
+          $("partyForm").reset();
+          renderAll();
+          showToast("✓ Added " + name);
+          speakVoice("Added " + name, name + " gojao khalambai");
+        });
+
+        // Gave / Got / Cashbook Entry Form
+        $("entryForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          $("entryFormErr").textContent = "";
+          var amt = round2($("entryAmountInput").value);
+          if (amt <= 0) {
+            $("entryFormErr").textContent = "Please enter a valid amount greater than ₹0.";
+            return;
+          }
+
+          var mode = $("entryModeInput").value || "Cash";
+          var dateVal = $("entryDateInput").value || todayISO();
+          var note = ($("entryNoteInput").value || "").trim();
+          var ctx = uiState.entryCtx;
+          if (!ctx) return;
+
+          if (ctx.kind === "party") {
+            var party = null;
+            for (var i = 0; i < db.parties.length; i++) {
+              if (db.parties[i].id === ctx.partyId) {
+                party = db.parties[i];
+                break;
+              }
+            }
+            if (!party) return;
+            var newTx = {
+              id: "tx-" + Date.now(),
+              dir: ctx.dir,
+              amount: amt,
+              mode: mode,
+              date: dateVal,
+              note: note || (ctx.dir === "gave" ? "Money given" : "Money received")
+            };
+            party.txs.push(newTx);
+            saveState();
+            closeModal("entryModal");
+            renderAll();
+            showToast((ctx.dir === "gave" ? "↑ Gave " : "↓ Got ") + fmtRs(amt));
+            speakVoice(
+              (ctx.dir === "gave" ? "Gave rupees " : "Got rupees ") + amt + " to " + party.name,
+              party.name + " ni " + amt + " tangka"
+            );
+            openPartyEntryReceipt(party, newTx);
+          } else if (ctx.kind === "cashbook") {
+            var cbItem = {
+              id: "cb-" + Date.now(),
+              dir: ctx.dir,
+              amount: amt,
+              mode: mode,
+              date: dateVal,
+              note: note || (ctx.dir === "in" ? "Money In" : "Money Out")
+            };
+            db.cashbook.unshift(cbItem);
+            saveState();
+            closeModal("entryModal");
+            renderAll();
+            showToast((ctx.dir === "in" ? "+ Money In " : "− Money Out ") + fmtRs(amt));
+            openCashbookReceipt(cbItem);
+          }
+        });
+
+        // Set Any 4-Digit PIN Form (Permissive: any 4 digits 0-9 allowed)
+        $("setPinForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          $("setPinErr").textContent = "";
+          var p1 = ($("anyPinInput").value || "").replace(/\D/g, "");
+          var p2 = ($("anyPinConfirmInput").value || "").replace(/\D/g, "");
+          if (p1.length !== 4) {
+            $("setPinErr").textContent = "Please enter 4 numeric digits (0–9).";
+            return;
+          }
+          if (p1 !== p2) {
+            $("setPinErr").textContent = "PIN and Confirm PIN do not match.";
+            return;
+          }
+          db.profile.mpin = p1;
+          saveState();
+          closeModal("setPinModal");
+          renderAll();
+          showToast("🔑 4-digit PIN set to " + p1);
+          speakVoice("New 4 digit PIN set", "Gwdan PIN set jaigangbai");
+        });
+
+        // PIN Keypad & Auto-Fill
+        $("pinKeypad").addEventListener("click", function (e) {
+          var btn = e.target.closest("[data-key]");
+          if (!btn) return;
+          pushPinDigit(btn.getAttribute("data-key"));
+        });
+
+        $("pinAutoFillBtn").addEventListener("click", function () {
+          var pin = String(db.profile.mpin || "1234");
+          uiState.pinBuffer = "";
+          for (var i = 0; i < pin.length; i++) {
+            pushPinDigit(pin[i]);
+          }
+        });
+
+        // Bank Search & Picker
+        $("bankSearchInput").addEventListener("input", renderBankPicker);
+        $("bankPickerGrid").addEventListener("click", function (e) {
+          var btn = e.target.closest("[data-pick-bank]");
+          if (!btn) return;
+          uiState.selectedBankCode = btn.getAttribute("data-pick-bank");
+          renderBankPicker();
+        });
+
+        // Link Bank Form
+        $("addBankForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          $("addBankErr").textContent = "";
+          var phone = ($("bankRegPhone").value || "").replace(/\D/g, "").slice(0, 10);
+          var last4 = ($("bankAccLast4").value || "").replace(/\D/g, "").slice(0, 4);
+          if (phone.length < 10) {
+            $("addBankErr").textContent = "Please enter a 10-digit registered mobile number.";
+            return;
+          }
+          if (last4.length !== 4) {
+            $("addBankErr").textContent = "Please enter the last 4 digits of your account.";
+            return;
+          }
+
+          var bankMeta = INDIAN_BANKS[0];
+          for (var i = 0; i < INDIAN_BANKS.length; i++) {
+            if (INDIAN_BANKS[i].code === uiState.selectedBankCode) {
+              bankMeta = INDIAN_BANKS[i];
+              break;
+            }
+          }
+
+          var initBal = Math.max(0, round2($("bankInitBal").value));
+          db.banks.unshift({
+            id: "bk-" + Date.now(),
+            code: bankMeta.code,
+            name: bankMeta.name,
+            short: bankMeta.short,
+            ifsc: bankMeta.ifsc,
+            phone: phone,
+            last4: last4,
+            accType: $("bankAccType").value || "Savings",
+            balance: initBal,
+            revealed: true,
+            lastChecked: fmtTimeNow()
+          });
+
+          saveState();
+          closeModal("addBankModal");
+          $("addBankForm").reset();
+          renderAll();
+          showToast("✓ Linked " + bankMeta.short + " (A/c " + last4 + ")");
+        });
+
+        // Pay Any Person Form
+        $("payPersonForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          $("payPersonErr").textContent = "";
+          var toName = ($("payToName").value || "").trim();
+          var toDest = ($("payToUpiOrPhone").value || "").trim();
+          var amt = round2($("payToAmt").value);
+          var src = $("payFromSource").value;
+          var note = ($("payToNote").value || "").trim() || "Payment";
+
+          if (!toName) {
+            $("payPersonErr").textContent = "Please enter recipient name.";
+            return;
+          }
+          if (amt <= 0) {
+            $("payPersonErr").textContent = "Please enter a valid payment amount.";
+            return;
+          }
+
+          function executePay() {
+            if (src === "wallet") {
+              if (db.walletBalance < amt) {
+                $("payPersonErr").textContent = "Insufficient Wallet balance (" + fmtRs(db.walletBalance) + ").";
+                return;
+              }
+              db.walletBalance = round2(db.walletBalance - amt);
+            } else {
+              var bk = null;
+              for (var i = 0; i < db.banks.length; i++) {
+                if (db.banks[i].id === src) {
+                  bk = db.banks[i];
+                  break;
+                }
+              }
+              if (!bk || bk.balance < amt) {
+                $("payPersonErr").textContent = "Insufficient bank balance.";
+                return;
+              }
+              bk.balance = round2(bk.balance - amt);
+            }
+
+            db.bankTxs.unshift({
+              id: "btx-" + Date.now(),
+              dir: "out",
+              amount: amt,
+              title: "Paid " + toName + (toDest ? " (" + toDest + ")" : ""),
+              sub: note + " • " + fmtTimeNow()
+            });
+
+            db.cashbook.unshift({
+              id: "cb-" + Date.now(),
+              dir: "out",
+              amount: amt,
+              mode: "UPI",
+              date: todayISO(),
+              note: "Paid to " + toName + " (" + note + ")"
+            });
+
+            saveState();
+            closeModal("payPersonModal");
+            $("payPersonForm").reset();
+            renderAll();
+            showToast("✓ Paid " + fmtRs(amt) + " to " + toName);
+            speakVoice("Paid rupees " + amt + " to " + toName, toName + " no " + amt + " tangka horbai");
+          }
+
+          runWithPin("Authorize Payment", "Pay " + fmtRs(amt) + " to " + toName, executePay);
+        });
+
+        // Add Wallet Money Form
+        $("walletAddForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          $("walletAddErr").textContent = "";
+          var amt = round2($("walletAddAmt").value);
+          if (amt <= 0) {
+            $("walletAddErr").textContent = "Please enter an amount greater than ₹0.";
+            return;
+          }
+          var note = ($("walletAddNote").value || "").trim() || "Wallet Top-Up";
+          db.walletBalance = round2(db.walletBalance + amt);
+          db.bankTxs.unshift({
+            id: "btx-" + Date.now(),
+            dir: "in",
+            amount: amt,
+            title: "Added to Khata Wallet",
+            sub: note + " • " + fmtTimeNow()
+          });
+          saveState();
+          closeModal("walletModal");
+          $("walletAddNote").value = "";
+          renderAll();
+          showToast("💰 +" + fmtRs(amt) + " added to Wallet!");
+          speakVoice("Added rupees " + amt + " to wallet", "Wallet ao " + amt + " tangka habbai");
+        });
+
+        // Scan & Pay Form
+        $("scanPayForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          $("scanPayErr").textContent = "";
+          var shopName = ($("shopOwnerName").value || "").trim();
+          var upiId = ($("shopUpiId").value || "").trim();
+          var amt = round2($("scanPayAmt").value);
+          var src = $("scanPaySource").value;
+
+          if (!shopName || !upiId) {
+            $("scanPayErr").textContent = "Please enter shop owner name and UPI ID.";
+            return;
+          }
+          if (amt <= 0) {
+            $("scanPayErr").textContent = "Please enter a valid payment amount.";
+            return;
+          }
+
+          function finishShopPay() {
+            if (src === "wallet") {
+              if (db.walletBalance < amt) {
+                $("scanPayErr").textContent = "Insufficient Wallet balance (" + fmtRs(db.walletBalance) + ").";
+                return;
+              }
+              db.walletBalance = round2(db.walletBalance - amt);
+            } else {
+              var bk = null;
+              for (var i = 0; i < db.banks.length; i++) {
+                if (db.banks[i].id === src) {
+                  bk = db.banks[i];
+                  break;
+                }
+              }
+              if (!bk || bk.balance < amt) {
+                $("scanPayErr").textContent = "Insufficient bank balance.";
+                return;
+              }
+              bk.balance = round2(bk.balance - amt);
+            }
+
+            db.bankTxs.unshift({
+              id: "btx-" + Date.now(),
+              dir: "out",
+              amount: amt,
+              title: "Shop QR Pay: " + shopName,
+              sub: upiId + " • " + fmtTimeNow()
+            });
+
+            db.cashbook.unshift({
+              id: "cb-" + Date.now(),
+              dir: "out",
+              amount: amt,
+              mode: "UPI QR",
+              date: todayISO(),
+              note: "Shop QR: " + shopName
+            });
+
+            saveState();
+            closeModal("scanPayModal");
+            renderAll();
+            showToast("✓ Paid " + fmtRs(amt) + " to " + shopName);
+            speakVoice("Paid rupees " + amt + " to " + shopName, shopName + " no " + amt + " tangka horbai");
+
+            var receiptMsg =
+              "*" + (db.profile.shopName || "KHATA BOHI PRO") + " — SHOP PAYMENT RECEIPT*\n" +
+              "Shop: " + shopName + "\n" +
+              "UPI ID: " + upiId + "\n" +
+              "Paid Amount: " + fmtRs(amt) + "\n" +
+              "Status: PAID ✓";
+            openCustomReceipt("Shop Payment Receipt", "Shop Owner", shopName, amt, "var(--green)", upiId, "Status", "PAID ✓", "", receiptMsg);
+          }
+
+          runWithPin("Confirm Shop Payment", "Pay " + fmtRs(amt) + " to " + shopName, finishShopPay);
+        });
+
+        // Camera & Sample Shop QR Controls
+        $("startCamScanBtn").addEventListener("click", startCameraScan);
+        $("qrFileInput").addEventListener("change", function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if ("BarcodeDetector" in window && typeof createImageBitmap === "function") {
+            createImageBitmap(file)
+              .then(function (bmp) {
+                return new BarcodeDetector({ formats: ["qr_code"] }).detect(bmp);
+              })
+              .then(function (codes) {
+                if (codes && codes.length > 0 && codes[0].rawValue) {
+                  parseUpiPayload(codes[0].rawValue);
+                } else {
+                  $("qrStatusCaption").textContent = "Image loaded (" + file.name + "). Enter or verify shop UPI details below.";
+                }
+              })
+              .catch(function () {
+                $("qrStatusCaption").textContent = "Image loaded (" + file.name + "). Enter or verify shop UPI details below.";
+              });
+          } else {
+            $("qrStatusCaption").textContent = "Image loaded (" + file.name + "). Enter or verify shop UPI details below.";
+          }
+        });
+
+        $("scanPayModal").addEventListener("click", function (e) {
+          var chip = e.target.closest("[data-sample-shop]");
+          if (!chip) return;
+          var parts = chip.getAttribute("data-sample-shop").split("|");
+          $("shopOwnerName").value = parts[0] || "Shop Owner";
+          $("shopUpiId").value = parts[1] || "shop@upi";
+          if (parts[2]) $("scanPayAmt").value = parts[2];
+          var chips = $("scanPayModal").querySelectorAll("[data-sample-shop]");
+          for (var i = 0; i < chips.length; i++) chips[i].classList.toggle("active", chips[i] === chip);
+          $("qrStatusCaption").textContent = "Selected: " + (parts[0] || "Shop");
+        });
+
+        // Wallet Quick Chips
+        $("walletModal").addEventListener("click", function (e) {
+          var chip = e.target.closest("[data-quick-wallet]");
+          if (!chip) return;
+          $("walletAddAmt").value = chip.getAttribute("data-quick-wallet");
+          var chips = $("walletModal").querySelectorAll("[data-quick-wallet]");
+          for (var i = 0; i < chips.length; i++) chips[i].classList.toggle("active", chips[i] === chip);
+        });
+
+        // Custom Demo Form
+        $("demoCustomForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          loadDemoData({
+            custName: ($("demoCustomerName").value || "").trim() || "Hiran Basumatary",
+            custPhone: ($("demoCustomerPhone").value || "").trim() || "9401868500",
+            walletAmt: round2($("demoWalletAmt").value),
+            sbiBal: round2($("demoSbiBal").value)
+          });
+          closeModal("demoCustomModal");
+        });
+
+        // Settings Form
+        $("settingsForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          $("cfgFormErr").textContent = "";
+          var pin = ($("cfgMpin").value || "").replace(/\D/g, "");
+          if (pin.length !== 4) {
+            $("cfgFormErr").textContent = "PIN must be 4 digits (0–9).";
+            return;
+          }
+          db.profile.shopName = ($("cfgShopName").value || "").trim() || "KHATA BOHI PRO";
+          db.profile.ownerName = ($("cfgOwnerName").value || "").trim() || "Bodo Merchant";
+          db.profile.phone = ($("cfgPhone").value || "").trim();
+          db.profile.mpin = pin;
+          db.profile.pinRequired = $("cfgPinRequired").checked;
+          db.profile.voiceEnabled = $("cfgVoiceEnabled").checked;
+          saveState();
+          renderAll();
+          showToast("✓ Settings saved");
+        });
+
+        // Receipt Modal Controls
+        $("rcptPhoneEdit").addEventListener("input", syncReceiptLinks);
+        $("rcptMsgBox").addEventListener("input", syncReceiptLinks);
+
+        $("rcptWaBtn").addEventListener("click", function () {
+          syncReceiptLinks();
+          var url = $("rcptWaBtn").getAttribute("data-wa-url");
+          try {
+            window.open(url, "_blank", "noopener,noreferrer");
+          } catch (e) {
+            window.location.href = url;
+          }
+        });
+
+        $("rcptCopyBtn").addEventListener("click", function () {
+          copyTextFallback($("rcptMsgBox").value || "");
+        });
+
+        $("rcptDeleteEntryBtn").addEventListener("click", function () {
+          var ctx = uiState.receiptCtx;
+          if (!ctx || ctx.kind !== "party") return;
+          for (var i = 0; i < db.parties.length; i++) {
+            if (db.parties[i].id === ctx.partyId) {
+              db.parties[i].txs = (db.parties[i].txs || []).filter(function (t) {
+                return t.id !== ctx.txId;
+              });
+              break;
+            }
+          }
+          saveState();
+          closeModal("receiptModal");
+          renderAll();
+          showToast("🗑️ Entry deleted");
+        });
+
+        // Close Modal Buttons & Backdrop Click
+        document.addEventListener("click", function (e) {
+          var closeBtn = e.target.closest("[data-close]");
+          if (closeBtn) {
+            closeModal(closeBtn.getAttribute("data-close"));
+            return;
+          }
+          if (e.target.classList && e.target.classList.contains("modal-backdrop")) {
+            closeModal(e.target.id);
+            return;
+          }
+
+          // Open Customer Detail
+          var partyCard = e.target.closest("[data-open-party]");
+          if (partyCard) {
+            uiState.activePartyId = partyCard.getAttribute("data-open-party");
+            uiState.detailViewMode = "passbook";
+            renderKhata();
+            return;
+          }
+
+          // View Mode Passbook / Ledger
+          var vmBtn = e.target.closest("[data-view-mode]");
+          if (vmBtn) {
+            uiState.detailViewMode = vmBtn.getAttribute("data-view-mode");
+            renderKhata();
+            return;
+          }
+
+          // Share Single Party Entry (Old or New)
+          var sharePartyTx = e.target.closest("[data-share-party-tx]");
+          if (sharePartyTx) {
+            var parts = sharePartyTx.getAttribute("data-share-party-tx").split("|");
+            var pt = null;
+            for (var i = 0; i < db.parties.length; i++) {
+              if (db.parties[i].id === parts[0]) {
+                pt = db.parties[i];
+                break;
+              }
+            }
+            if (pt) {
+              var tx = null;
+              for (var j = 0; j < (pt.txs || []).length; j++) {
+                if (pt.txs[j].id === parts[1]) {
+                  tx = pt.txs[j];
+                  break;
+                }
+              }
+              if (tx) openPartyEntryReceipt(pt, tx);
+            }
+            return;
+          }
+
+          // Share Single Cashbook Entry
+          var shareCbTx = e.target.closest("[data-share-cb-tx]");
+          if (shareCbTx) {
+            var cbId = shareCbTx.getAttribute("data-share-cb-tx");
+            for (var k = 0; k < db.cashbook.length; k++) {
+              if (db.cashbook[k].id === cbId) {
+                openCashbookReceipt(db.cashbook[k]);
+                break;
+              }
+            }
+            return;
+          }
+
+          // Check Bank Balance
+          var chkBankBtn = e.target.closest("[data-check-bank]");
+          if (chkBankBtn) {
+            var bkId = chkBankBtn.getAttribute("data-check-bank");
+            var targetBk = null;
+            for (var b = 0; b < db.banks.length; b++) {
+              if (db.banks[b].id === bkId) {
+                targetBk = db.banks[b];
+                break;
+              }
+            }
+            if (!targetBk) return;
+            runWithPin(
+              "Check " + targetBk.short + " Balance",
+              "Enter 4-digit PIN for A/c " + targetBk.last4,
+              function () {
+                targetBk.revealed = true;
+                targetBk.lastChecked = fmtTimeNow();
+                saveState();
+                renderBalanceTab();
+                showToast("✓ " + targetBk.short + " Balance: " + fmtRs(targetBk.balance));
+                speakVoice(
+                  targetBk.short + " balance is rupees " + targetBk.balance,
+                  targetBk.short + " ni tangka " + targetBk.balance
+                );
+              }
+            );
+            return;
+          }
+
+          // Hide Bank Balance
+          var hideBankBtn = e.target.closest("[data-hide-bank]");
+          if (hideBankBtn) {
+            var hId = hideBankBtn.getAttribute("data-hide-bank");
+            for (var h = 0; h < db.banks.length; h++) {
+              if (db.banks[h].id === hId) {
+                db.banks[h].revealed = false;
+                break;
+              }
+            }
+            saveState();
+            renderBalanceTab();
+            return;
+          }
+
+          // Remove Single Bank Account
+          var remBankBtn = e.target.closest("[data-remove-bank]");
+          if (remBankBtn) {
+            var rId = remBankBtn.getAttribute("data-remove-bank");
+            db.banks = db.banks.filter(function (item) {
+              return item.id !== rId;
+            });
+            saveState();
+            renderBalanceTab();
+            showToast("🗑️ Bank account removed");
+            return;
+          }
+
+          // General Action Buttons [data-act]
+          var actBtn = e.target.closest("[data-act]");
+          if (!actBtn) return;
+          var act = actBtn.getAttribute("data-act");
+
+          switch (act) {
+            case "open-add-party":
+              $("partyFormErr").textContent = "";
+              openModal("partyModal");
+              setTimeout(function () { $("partyNameInput").focus(); }, 50);
+              break;
+
+            case "back-to-khata":
+              uiState.activePartyId = null;
+              renderKhata();
+              break;
+
+            case "delete-active-party":
+              if (!uiState.activePartyId) return;
+              db.parties = db.parties.filter(function (p) { return p.id !== uiState.activePartyId; });
+              uiState.activePartyId = null;
+              saveState();
+              renderAll();
+              showToast("🗑️ Customer deleted");
+              break;
+
+            case "share-all-party-wa":
+              var actP = getActiveParty();
+              if (actP) shareAllPartyEntriesWhatsApp(actP);
+              break;
+
+            case "open-entry-gave":
+            case "open-entry-got":
+              var curParty = getActiveParty();
+              if (!curParty) return;
+              var dir = act === "open-entry-gave" ? "gave" : "got";
+              uiState.entryCtx = { kind: "party", partyId: curParty.id, dir: dir };
+              $("entryModalTitle").textContent = (dir === "gave" ? "↑ Gave ₹ to " : "↓ Got ₹ from ") + curParty.name;
+              $("entrySubmitBtn").textContent = dir === "gave" ? "↑ Save Gave ₹" : "↓ Save Got ₹";
+              $("entrySubmitBtn").className = "btn btn-36 " + (dir === "gave" ? "btn-red" : "btn-green");
+              $("entryAmountInput").value = "";
+              $("entryNoteInput").value = dir === "got" ? "Money received" : "";
+              $("entryDateInput").value = todayISO();
+              $("entryFormErr").textContent = "";
+              openModal("entryModal");
+              setTimeout(function () { $("entryAmountInput").focus(); }, 50);
+              break;
+
+            case "open-cb-in":
+            case "open-cb-out":
+              var cbDir = act === "open-cb-in" ? "in" : "out";
+              uiState.entryCtx = { kind: "cashbook", dir: cbDir };
+              $("entryModalTitle").textContent = cbDir === "in" ? "+ Cashbook Money In" : "− Cashbook Money Out";
+              $("entrySubmitBtn").textContent = cbDir === "in" ? "+ Save Money In" : "− Save Money Out";
+              $("entrySubmitBtn").className = "btn btn-36 " + (cbDir === "in" ? "btn-green" : "btn-red");
+              $("entryAmountInput").value = "";
+              $("entryNoteInput").value = "";
+              $("entryDateInput").value = todayISO();
+              $("entryFormErr").textContent = "";
+              openModal("entryModal");
+              setTimeout(function () { $("entryAmountInput").focus(); }, 50);
+              break;
+
+            case "share-cashbook-wa":
+              shareCashbookWhatsApp();
+              break;
+
+            case "open-set-pin":
+              $("anyPinInput").value = "";
+              $("anyPinConfirmInput").value = "";
+              $("setPinErr").textContent = "";
+              openModal("setPinModal");
+              setTimeout(function () { $("anyPinInput").focus(); }, 50);
+              break;
+
+            case "open-remove-menu":
+              openModal("removeMenuModal");
+              break;
+
+            case "remove-all-banks":
+              db.banks = [];
+              saveState();
+              closeModal("removeMenuModal");
+              renderBalanceTab();
+              showToast("🗑️ All linked bank accounts removed");
+              break;
+
+            case "clear-demo-data":
+            case "factory-reset":
+              safeStore.remove(STORAGE_KEY);
+              db = createFreshState();
+              uiState.activePartyId = null;
+              uiState.lastRecharge = null;
+              $("rcSuccessBox").style.display = "none";
+              saveState();
+              closeModal("removeMenuModal");
+              renderAll();
+              showToast("🧹 App reset to clean ₹0.00 state");
+              break;
+
+            case "open-add-bank":
+              renderBankPicker();
+              $("addBankErr").textContent = "";
+              openModal("addBankModal");
+              break;
+
+            case "load-sample-banks":
+              loadSampleBanks();
+              break;
+
+            case "open-pay-person":
+              populatePaymentSources();
+              $("payPersonErr").textContent = "";
+              openModal("payPersonModal");
+              break;
+
+            case "open-add-wallet":
+              $("walletAddErr").textContent = "";
+              openModal("walletModal");
+              break;
+
+            case "open-scan-pay":
+              populatePaymentSources();
+              $("scanPayErr").textContent = "";
+              openModal("scanPayModal");
+              break;
+
+            case "share-last-recharge-wa":
+              if (uiState.lastRecharge) {
+                var lr = uiState.lastRecharge;
+                var msg =
+                  "*" + (db.profile.shopName || "KHATA BOHI PRO") + " — RECHARGE RECEIPT ✓*\n" +
+                  "Service: " + lr.service + " (" + lr.operator + ")\n" +
+                  "Number: " + lr.number + "\n" +
+                  "Amount: " + fmtRs(lr.amount) + "\n" +
+                  "Wallet Used: " + fmtRs(lr.walletUsed) + "\n" +
+                  "Instant Cashback Credited: +" + fmtRs(lr.cashbackEarned) + "\n" +
+                  "Current Wallet: " + fmtRs(db.walletBalance);
+                openCustomReceipt("Recharge Receipt", "Number", lr.number, lr.amount, "var(--green)", lr.operator, "Wallet Balance", fmtRs(db.walletBalance), /^\d{10}$/.test(lr.number) ? lr.number : "", msg);
+              }
+              break;
+
+            case "claim-ref-100":
+            case "claim-ref-250":
+              var bonus = act === "claim-ref-250" ? 250 : 100;
+              db.walletBalance = round2(db.walletBalance + bonus);
+              db.referralTotal = round2(db.referralTotal + bonus);
+              db.rewardHistory.unshift({
+                id: "rw-" + Date.now(),
+                type: "referral",
+                title: "Referral Bonus Credited to Wallet",
+                amount: bonus,
+                date: fmtDateShort(todayISO()) + " • " + fmtTimeNow()
+              });
+              saveState();
+              renderAll();
+              showToast("🎁 +₹" + bonus + " referral rupees added to Wallet!");
+              speakVoice("Referral bonus rupees " + bonus + " added to wallet", "Referral ni " + bonus + " tangka wallet ao habbai");
+              break;
+
+            case "share-referral-wa":
+              shareReferralWhatsApp();
+              break;
+
+            case "toggle-voice":
+              db.profile.voiceEnabled = !db.profile.voiceEnabled;
+              saveState();
+              renderSettings();
+              showToast(db.profile.voiceEnabled ? "🔊 Voice alerts ON" : "🔇 Voice alerts Muted");
+              break;
+
+            case "load-demo-data":
+              loadDemoData();
+              break;
+
+            case "open-demo-customizer":
+              openModal("demoCustomModal");
+              break;
+
+            case "export-json":
+              copyTextFallback(JSON.stringify(db, null, 2));
+              break;
+          }
+        });
+      }
+
+      /* =====================================================================
+         13. INITIALIZATION
+         ===================================================================== */
+      function init() {
+        bindEvents();
+        renderAll();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
+```
